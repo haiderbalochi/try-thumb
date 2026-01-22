@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pricing - Thumb Pro</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="favicon.png">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background: #0a0a0a;
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Header */
+        .pricing-header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            text-align: center;
+            padding: 60px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .pricing-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 50%, rgba(255, 30, 30, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(255, 193, 7, 0.1) 0%, transparent 50%);
+        }
+        
+        .header-content {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .badge {
+            display: inline-block;
+            background: linear-gradient(45deg, #ff1e1e, #ff6b6b);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(255, 30, 30, 0.3);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .pricing-header h1 {
+            font-size: 48px;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, #ff1e1e, #ffc107);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 5px 15px rgba(255, 30, 30, 0.2);
+        }
+        
+        .pricing-header p {
+            color: #aaa;
+            font-size: 18px;
+            max-width: 600px;
+            margin: 0 auto 30px;
+            line-height: 1.6;
+        }
+        
+        /* Floating Particles */
+        .particle {
+            position: absolute;
+            background: rgba(255, 30, 30, 0.1);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); }
+            100% { transform: translateY(-1000px) rotate(720deg); }
+        }
+        
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        /* Section Headers */
+        .section-header {
+            text-align: center;
+            margin-bottom: 50px;
+            position: relative;
+        }
+        
+        .section-icon {
+            font-size: 40px;
+            margin-bottom: 20px;
+            color: #ff1e1e;
+            display: inline-block;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .section-header h2 {
+            font-size: 36px;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, #ff1e1e, #ffc107);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .section-header p {
+            color: #888;
+            font-size: 16px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        /* Pricing Cards */
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 60px;
+        }
+        
+        .pricing-card {
+            background: linear-gradient(145deg, #111, #1a1a1a);
+            border-radius: 20px;
+            padding: 40px 30px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(255, 30, 30, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .pricing-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(255, 30, 30, 0.3);
+            box-shadow: 0 20px 40px rgba(255, 30, 30, 0.2);
+        }
+        
+        .card-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(45deg, #ff1e1e, #ff4444);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .card-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #ff1e1e, #ffc107);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .card-title {
+            font-size: 24px;
+            margin-bottom: 15px;
+            color: #fff;
+        }
+        
+        .card-price {
+            font-size: 42px;
+            font-weight: 800;
+            margin-bottom: 20px;
+            color: #ff1e1e;
+            text-shadow: 0 5px 15px rgba(255, 30, 30, 0.3);
+        }
+        
+        .card-price span {
+            font-size: 16px;
+            color: #888;
+            font-weight: 400;
+        }
+        
+        .card-features {
+            list-style: none;
+            margin-bottom: 30px;
+        }
+        
+        .card-features li {
+            padding: 8px 0;
+            color: #ccc;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card-features li i {
+            color: #4CAF50;
+            font-size: 14px;
+        }
+        
+        .order-btn {
+            display: inline-block;
+            background: linear-gradient(45deg, #ff1e1e, #ff4444);
+            color: white;
+            text-decoration: none;
+            padding: 15px 30px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s;
+            text-align: center;
+            width: 100%;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 30, 30, 0.3);
+        }
+        
+        .order-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(255, 30, 30, 0.4);
+            background: linear-gradient(45deg, #ff4444, #ff1e1e);
+        }
+        
+        /* Popular Card */
+        .popular-card {
+            border: 2px solid #ff1e1e;
+            transform: scale(1.05);
+        }
+        
+        .popular-card:hover {
+            transform: scale(1.05) translateY(-10px);
+        }
+        
+        .popular-badge {
+            background: linear-gradient(45deg, #ffc107, #ff9800);
+        }
+        
+        /* Comparison Table */
+        .comparison-section {
+            margin: 80px 0;
+        }
+        
+        .comparison-table {
+            background: rgba(17, 17, 17, 0.8);
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 30, 30, 0.1);
+        }
+        
+        .table-header {
+            background: linear-gradient(90deg, #ff1e1e, #ff4444);
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .table-header h3 {
+            font-size: 24px;
+            color: white;
+        }
+        
+        .table-content {
+            padding: 30px;
+        }
+        
+        .table-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            align-items: center;
+        }
+        
+        .table-row:last-child {
+            border-bottom: none;
+        }
+        
+        .table-row .feature {
+            color: #ccc;
+            font-size: 16px;
+        }
+        
+        .table-row .value {
+            color: #ff1e1e;
+            font-weight: 600;
+            font-size: 16px;
+            text-align: right;
+        }
+        
+        /* Video Editing Section */
+        .video-editing {
+            background: linear-gradient(135deg, rgba(26, 26, 46, 0.8), rgba(22, 33, 62, 0.8));
+            border-radius: 20px;
+            padding: 50px;
+            margin: 60px 0;
+            border: 1px solid rgba(255, 30, 30, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .video-editing::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 30, 30, 0.05) 0%, transparent 70%);
+            z-index: 0;
+        }
+        
+        .video-editing-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+        
+        .video-editing h3 {
+            font-size: 32px;
+            margin-bottom: 20px;
+            color: #ff1e1e;
+        }
+        
+        .price-per-minute {
+            font-size: 60px;
+            font-weight: 900;
+            margin: 30px 0;
+            color: #ffc107;
+            text-shadow: 0 5px 20px rgba(255, 193, 7, 0.3);
+        }
+        
+        .price-per-minute span {
+            font-size: 24px;
+            color: #aaa;
+            font-weight: 400;
+        }
+        
+        /* Features List */
+        .features-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 40px;
+        }
+        
+        .feature-item {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 30, 30, 0.1);
+            transition: all 0.3s;
+        }
+        
+        .feature-item:hover {
+            transform: translateY(-5px);
+            border-color: #ff1e1e;
+        }
+        
+        .feature-item i {
+            font-size: 30px;
+            color: #ff1e1e;
+            margin-bottom: 15px;
+        }
+        
+        /* CTA Section */
+        .cta-section {
+            text-align: center;
+            padding: 80px 20px;
+            background: radial-gradient(ellipse at center, rgba(26, 26, 46, 0.9) 0%, rgba(10, 10, 10, 1) 100%);
+            border-radius: 20px;
+            margin: 60px 0;
+            border: 1px solid rgba(255, 30, 30, 0.2);
+        }
+        
+        .cta-section h2 {
+            font-size: 42px;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, #ff1e1e, #ffc107);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .cta-section p {
+            color: #aaa;
+            font-size: 18px;
+            max-width: 600px;
+            margin: 0 auto 40px;
+            line-height: 1.6;
+        }
+        
+        .cta-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .cta-btn {
+            padding: 18px 40px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 18px;
+            text-decoration: none;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .cta-btn.primary {
+            background: linear-gradient(45deg, #ff1e1e, #ff4444);
+            color: white;
+            box-shadow: 0 10px 25px rgba(255, 30, 30, 0.3);
+        }
+        
+        .cta-btn.secondary {
+            background: transparent;
+            color: white;
+            border: 2px solid #ff1e1e;
+        }
+        
+        .cta-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(255, 30, 30, 0.4);
+        }
+        
+        /* Footer */
+        .footer-nav {
+            text-align: center;
+            margin-top: 60px;
+            padding-top: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .footer-nav a {
+            color: #aaa;
+            text-decoration: none;
+            margin: 0 15px;
+            transition: color 0.3s;
+        }
+        
+        .footer-nav a:hover {
+            color: #ff1e1e;
+        }
+        
+        .copyright {
+            text-align: center;
+            margin-top: 30px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .pricing-header h1 {
+                font-size: 36px;
+            }
+            
+            .pricing-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .popular-card {
+                transform: scale(1);
+            }
+            
+            .popular-card:hover {
+                transform: translateY(-10px);
+            }
+            
+            .video-editing {
+                padding: 30px 20px;
+            }
+            
+            .price-per-minute {
+                font-size: 48px;
+            }
+            
+            .cta-section h2 {
+                font-size: 32px;
+            }
+            
+            .cta-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .cta-btn {
+                width: 100%;
+                max-width: 300px;
+                justify-content: center;
+            }
+        }
+        
+        /* Animation Classes */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.8s forwards;
+        }
+        
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .delay-1 { animation-delay: 0.2s; }
+        .delay-2 { animation-delay: 0.4s; }
+        .delay-3 { animation-delay: 0.6s; }
+        .delay-4 { animation-delay: 0.8s; }
+        
+        /* Fire Animation */
+        .fire {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .fire::after {
+            content: '🔥';
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            font-size: 20px;
+            animation: fire 1s infinite;
+        }
+        
+        @keyframes fire {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="pricing-header">
+        <!-- Floating Particles -->
+        <div class="particle" style="width: 20px; height: 20px; top: 10%; left: 10%;"></div>
+        <div class="particle" style="width: 30px; height: 30px; top: 20%; right: 15%;"></div>
+        <div class="particle" style="width: 15px; height: 15px; top: 40%; left: 20%;"></div>
+        <div class="particle" style="width: 25px; height: 25px; top: 60%; right: 10%;"></div>
+        <div class="particle" style="width: 18px; height: 18px; top: 80%; left: 15%;"></div>
+        
+        <div class="header-content">
+            <div class="badge">
+                <i class="fas fa-bolt"></i> LIMITED TIME OFFER
+            </div>
+            <h1>Professional Pricing</h1>
+            <p>Affordable, high-quality design services tailored for content creators. Choose the perfect package for your needs!</p>
+        </div>
+    </header>
+    
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Thumbnail Packages Section -->
+        <section class="thumbnail-section">
+            <div class="section-header fade-in">
+                <div class="section-icon">
+                    <i class="fas fa-images"></i>
+                </div>
+                <h2>🖼️ THUMBNAIL PACKAGES</h2>
+                <p>Eye-catching designs that boost your click-through rates</p>
+            </div>
+            
+            <!-- Limited Time Offer -->
+            <div class="pricing-card fade-in delay-1" style="text-align: center; background: linear-gradient(135deg, rgba(255, 30, 30, 0.1), rgba(26, 26, 46, 0.8));">
+                <div class="card-badge popular-badge">
+                    <i class="fas fa-fire"></i> BEST VALUE
+                </div>
+                <div class="card-icon">
+                    <i class="fas fa-star"></i>
+                </div>
+                <h3 class="card-title fire">REGULAR THUMBNAIL</h3>
+                <div class="card-price">~$2.00 <span>USD</span></div>
+                <p style="color: #ccc; margin-bottom: 25px; line-height: 1.6;">Perfect for daily content creators! Custom, clean & click-worthy thumbnails for any type of content.</p>
+                <ul class="card-features">
+                    <li><i class="fas fa-check"></i> Any content type</li>
+                    <li><i class="fas fa-check"></i> Clean design</li>
+                    <li><i class="fas fa-check"></i> 24-48 hour delivery</li>
+                    <li><i class="fas fa-check"></i> Unlimited revisions</li>
+                </ul>
+                <button class="order-btn" onclick="selectPackage('Regular Thumbnail', 2)">
+                    <i class="fas fa-shopping-cart"></i> Order Now
+                </button>
+            </div>
+            
+            <!-- Standard Packages -->
+            <div class="pricing-grid">
+                <!-- Normal Thumbnail -->
+                <div class="pricing-card fade-in delay-1">
+                    <div class="card-icon">
+                        <i class="fas fa-thumbs-up"></i>
+                    </div>
+                    <h3 class="card-title">Normal Thumbnail</h3>
+                    <div class="card-price">~$3.00 <span>USD</span></div>
+                    <p style="color: #888; margin-bottom: 20px; font-size: 14px;">Simple and effective design that gets clicks</p>
+                    <ul class="card-features">
+                        <li><i class="fas fa-check"></i> Clean layout</li>
+                        <li><i class="fas fa-check"></i> Professional typography</li>
+                        <li><i class="fas fa-check"></i> Color optimization</li>
+                        <li><i class="fas fa-check"></i> Fast delivery</li>
+                    </ul>
+                    <button class="order-btn" onclick="selectPackage('Normal Thumbnail', 3)">
+                        <i class="fas fa-shopping-cart"></i> Select Package
+                    </button>
+                </div>
+                
+                <!-- Themed Thumbnail -->
+                <div class="pricing-card fade-in delay-2 popular-card">
+                    <div class="card-badge">
+                        <i class="fas fa-crown"></i> POPULAR
+                    </div>
+                    <div class="card-icon">
+                        <i class="fas fa-palette"></i>
+                    </div>
+                    <h3 class="card-title">Themed Thumbnail</h3>
+                    <div class="card-price">~$3.60 <span>USD</span></div>
+                    <p style="color: #888; margin-bottom: 20px; font-size: 14px;">Vibrant, genre-specific visuals for Vlog, Travel, Food, Gaming, Challenge</p>
+                    <ul class="card-features">
+                        <li><i class="fas fa-check"></i> Genre-specific design</li>
+                        <li><i class="fas fa-check"></i> Custom graphics</li>
+                        <li><i class="fas fa-check"></i> Color psychology</li>
+                        <li><i class="fas fa-check"></i> Attention-grabbing</li>
+                    </ul>
+                    <button class="order-btn" onclick="selectPackage('Themed Thumbnail', 3.6)">
+                        <i class="fas fa-shopping-cart"></i> Select Package
+                    </button>
+                </div>
+                
+                <!-- Premium Thumbnail -->
+                <div class="pricing-card fade-in delay-3">
+                    <div class="card-icon">
+                        <i class="fas fa-gem"></i>
+                    </div>
+                    <h3 class="card-title">Premium Thumbnail</h3>
+                    <div class="card-price">~$4.80 <span>USD</span></div>
+                    <p style="color: #888; margin-bottom: 20px; font-size: 14px;">High-level premium design to maximize clicks and engagement</p>
+                    <ul class="card-features">
+                        <li><i class="fas fa-check"></i> Premium graphics</li>
+                        <li><i class="fas fa-check"></i> Advanced effects</li>
+                        <li><i class="fas fa-check"></i> Professional touch</li>
+                        <li><i class="fas fa-check"></i> Priority support</li>
+                    </ul>
+                    <button class="order-btn" onclick="selectPackage('Premium Thumbnail', 4.8)">
+                        <i class="fas fa-shopping-cart"></i> Go Premium
+                    </button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Logo & Banner Packages -->
+        <section class="logo-section">
+            <div class="section-header fade-in">
+                <div class="section-icon">
+                    <i class="fas fa-id-card"></i>
+                </div>
+                <h2>🆔 LOGO & BANNER PACKAGES</h2>
+                <p>Build your brand identity with professional designs</p>
+            </div>
+            
+            <div class="pricing-grid">
+                <!-- Logo Design -->
+                <div class="pricing-card fade-in delay-1">
+                    <div class="card-icon">
+                        <i class="fas fa-symbols"></i>
+                    </div>
+                    <h3 class="card-title">Logo Design</h3>
+                    <div class="card-price">~$1.80 <span>USD</span></div>
+                    <p style="color: #888; margin-bottom: 20px; font-size: 14px;">Clean, memorable brand identity for your channel</p>
+                    <ul class="card-features">
+                        <li><i class="fas fa-check"></i> Unique design</li>
+                        <li><i class="fas fa-check"></i> Multiple formats</li>
+                        <li><i class="fas fa-check"></i> Vector files</li>
+                        <li><i class="fas fa-check"></i> Color variations</li>
+                    </ul>
+                    <button class="order-btn" onclick="selectPackage('Logo Design', 1.8)">
+                        <i class="fas fa-shopping-cart"></i> Order Logo
+                    </button>
+                </div>
+                
+                <!-- Banner Design -->
+                <div class="pricing-card fade-in delay-2">
+                    <div class="card-icon">
+                        <i class="fas fa-image"></i>
+                    </div>
+                    <h3 class="card-title">Banner Design</h3>
+                    <div class="card-price">~$3.00 <span>USD</span></div>
+                    <p style="color: #888; margin-bottom: 20px; font-size: 14px;">Professional channel art that captures your style</p>
+                    <ul class="card-features">
+                        <li><i class="fas fa-check"></i> Channel banner</li>
+                        <li><i class="fas fa-check"></i> Social media banners</li>
+                        <li><i class="fas fa-check"></i> Responsive design</li>
+                        <li><i class="fas fa-check"></i> Brand consistency</li>
+                    </ul>
+                    <button class="order-btn" onclick="selectPackage('Banner Design', 3)">
+                        <i class="fas fa-shopping-cart"></i> Order Banner
+                    </button>
+                </div>
+                
+                <!-- Custom Design -->
+                <div class="pricing-card fade-in delay-3" style="background: linear-gradient(135deg, rgba(255, 193, 7, 0.1), rgba(26, 26, 46, 0.8));">
+                    <div class="card-icon">
+                        <i class="fas fa-magic"></i>
+                    </div>
+                    <h3 class="card-title">Custom Design</h3>
+                    <div class="card-price">Custom <span>Pricing</span></div>
+                    <p style="color: #ccc; margin-bottom: 20px; font-size: 14px;">Complex logos and banners with custom artwork tailored to your vision</p>
+                    <ul class="card-features">
+                        <li><i class="fas fa-check"></i> Fully custom artwork</li>
+                        <li><i class="fas fa-check"></i> Premium quality</li>
+                        <li><i class="fas fa-check"></i> Unlimited revisions</li>
+                        <li><i class="fas fa-check"></i> Source files included</li>
+                    </ul>
+                    <button class="order-btn" onclick="contactForCustom()" style="background: linear-gradient(45deg, #ffc107, #ff9800);">
+                        <i class="fas fa-comments"></i> Contact for Quote
+                    </button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Video Editing Section -->
+        <section class="video-editing">
+            <div class="video-editing-content fade-in">
+                <div class="section-icon">
+                    <i class="fas fa-video"></i>
+                </div>
+                <h3>🎬 PROFESSIONAL VIDEO EDITING</h3>
+                <p style="color: #aaa; max-width: 600px; margin: 0 auto 30px; font-size: 18px;">
+                    High-quality video editing services for content creators. We transform your raw footage into engaging content.
+                </p>
+                
+                <div class="price-per-minute fade-in delay-1">
+                    $0.75 <span>/ minute</span>
+                </div>
+                
+                <div class="features-list">
+                    <div class="feature-item fade-in delay-1">
+                        <i class="fas fa-cut"></i>
+                        <h4>Professional Cutting</h4>
+                        <p style="color: #aaa; font-size: 14px;">Clean transitions and seamless cuts</p>
+                    </div>
+                    
+                    <div class="feature-item fade-in delay-2">
+                        <i class="fas fa-music"></i>
+                        <h4>Audio Enhancement</h4>
+                        <p style="color: #aaa; font-size: 14px;">Background music and sound effects</p>
+                    </div>
+                    
+                    <div class="feature-item fade-in delay-3">
+                        <i class="fas fa-text-height"></i>
+                        <h4>Text & Captions</h4>
+                        <p style="color: #aaa; font-size: 14px;">Animated text and subtitles</p>
+                    </div>
+                    
+                    <div class="feature-item fade-in delay-4">
+                        <i class="fas fa-film"></i>
+                        <h4>Effects & Filters</h4>
+                        <p style="color: #aaa; font-size: 14px;">Professional color grading and effects</p>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 40px;">
+                    <button class="order-btn" onclick="selectVideoEditing()" style="max-width: 300px; margin: 0 auto; background: linear-gradient(45deg, #4CAF50, #2E7D32);">
+                        <i class="fas fa-play-circle"></i> Order Video Editing
+                    </button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Comparison Table -->
+        <section class="comparison-section fade-in">
+            <div class="section-header">
+                <div class="section-icon">
+                    <i class="fas fa-balance-scale"></i>
+                </div>
+                <h2>Package Comparison</h2>
+                <p>Find the perfect package for your needs</p>
+            </div>
+            
+            <div class="comparison-table">
+                <div class="table-header">
+                    <h3>What's Included in Each Package</h3>
+                </div>
+                <div class="table-content">
+                    <div class="table-row">
+                        <div class="feature">Delivery Time</div>
+                        <div class="value">24-48 Hours</div>
+                    </div>
+                    <div class="table-row">
+                        <div class="feature">Unlimited Revisions</div>
+                        <div class="value">✅ Yes</div>
+                    </div>
+                    <div class="table-row">
+                        <div class="feature">Source Files</div>
+                        <div class="value">✅ Yes</div>
+                    </div>
+                    <div class="table-row">
+                        <div class="feature">Custom Graphics</div>
+                        <div class="value">✅ Yes</div>
+                    </div>
+                    <div class="table-row">
+                        <div class="feature">Priority Support</div>
+                        <div class="value">Premium Only</div>
+                    </div>
+                    <div class="table-row">
+                        <div class="feature">Commercial Use</div>
+                        <div class="value">✅ Yes</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- CTA Section -->
+        <section class="cta-section fade-in">
+            <h2>Ready to Boost Your Content?</h2>
+            <p>Join thousands of satisfied creators who have transformed their channels with our professional design services.</p>
+            
+            <div class="cta-buttons">
+                <a href="order.html" class="cta-btn primary">
+                    <i class="fas fa-rocket"></i> Start Order Now
+                </a>
+                <a href="support.html" class="cta-btn secondary">
+                    <i class="fas fa-question-circle"></i> Need Help?
+                </a>
+            </div>
+        </section>
+    </div>
+    
+    <!-- Footer Navigation -->
+    <footer>
+        <div class="footer-nav">
+            <a href="index.html"><i class="fas fa-home"></i> Home</a>
+            <a href="order.html"><i class="fas fa-shopping-cart"></i> Order</a>
+            <a href="support.html"><i class="fas fa-headset"></i> Support</a>
+            <a href="pricing.html"><i class="fas fa-tags"></i> Pricing</a>
+            <a href="payment.html"><i class="fas fa-credit-card"></i> Payment</a>
+        </div>
+        
+        <div class="copyright">
+            © 2024 Thumb Pro. All rights reserved. | Professional Design Services
+        </div>
+    </footer>
+
+    <script>
+        // Create floating particles
+        function createParticles() {
+            const header = document.querySelector('.pricing-header');
+            for(let i = 0; i < 15; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.width = Math.random() * 30 + 10 + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDuration = Math.random() * 20 + 10 + 's';
+                particle.style.animationDelay = Math.random() * 5 + 's';
+                particle.style.background = `rgba(255, ${Math.random() * 100 + 30}, ${Math.random() * 100 + 30}, ${Math.random() * 0.2 + 0.1})`;
+                header.appendChild(particle);
+            }
+        }
+        
+        // Fade in animation on scroll
+        function checkScroll() {
+            const elements = document.querySelectorAll('.fade-in');
+            elements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 150;
+                
+                if(elementTop < window.innerHeight - elementVisible) {
+                    element.style.animationPlayState = 'running';
+                }
+            });
+        }
+        
+        // Package selection
+        function selectPackage(packageName, price) {
+            // Save selection to localStorage
+            localStorage.setItem('selectedPackage', JSON.stringify({
+                name: packageName,
+                price: price,
+                type: 'thumbnail',
+                date: new Date().toISOString()
+            }));
+            
+            // Show confirmation
+            Swal.fire({
+                title: 'Package Selected!',
+                html: `<strong>${packageName}</strong><br>Price: ~$${price} USD`,
+                icon: 'success',
+                confirmButtonText: 'Continue to Order',
+                confirmButtonColor: '#ff1e1e',
+                showCancelButton: true,
+                cancelButtonText: 'View More'
+            }).then((result) => {
+                if(result.isConfirmed) {
+                    window.location.href = 'order.html';
+                }
+            });
+        }
+        
+        function selectVideoEditing() {
+            Swal.fire({
+                title: 'Video Editing Service',
+                html: `
+                    <div style="text-align: left;">
+                        <p><strong>Price:</strong> $0.75 USD per minute</p>
+                        <p><strong>Services included:</strong></p>
+                        <ul style="text-align: left; padding-left: 20px;">
+                            <li>Professional cutting & transitions</li>
+                            <li>Audio enhancement</li>
+                            <li>Text & captions</li>
+                            <li>Effects & color grading</li>
+                        </ul>
+                        <p>Please specify your requirements in the order form.</p>
+                    </div>
+                `,
+                icon: 'info',
+                confirmButtonText: 'Order Now',
+                confirmButtonColor: '#4CAF50',
+                showCancelButton: true
+            }).then((result) => {
+                if(result.isConfirmed) {
+                    localStorage.setItem('selectedPackage', JSON.stringify({
+                        name: 'Video Editing',
+                        price: 0.75,
+                        type: 'video',
+                        perMinute: true,
+                        date: new Date().toISOString()
+                    }));
+                    window.location.href = 'order.html';
+                }
+            });
+        }
+        
+        function contactForCustom() {
+            Swal.fire({
+                title: 'Custom Design Inquiry',
+                html: `
+                    <p>For custom logos, banners, or complex designs, please contact us with your requirements:</p>
+                    <div style="background: rgba(255,30,30,0.1); padding: 15px; border-radius: 10px; margin: 15px 0;">
+                        <p><strong>Email:</strong> thumbpro0@gmail.com</p>
+                        <p><strong>Discord:</strong> discord.gg/ePSsf6gH25</p>
+                    </div>
+                    <p>We'll provide a custom quote based on your specific needs.</p>
+                `,
+                icon: 'info',
+                confirmButtonText: 'Go to Support',
+                confirmButtonColor: '#ffc107',
+                showCancelButton: true,
+                cancelButtonText: 'Stay Here'
+            }).then((result) => {
+                if(result.isConfirmed) {
+                    window.location.href = 'support.html';
+                }
+            });
+        }
+        
+        // Initialize animations
+        document.addEventListener('DOMContentLoaded', function() {
+            createParticles();
+            
+            // Add animation classes
+            const sections = document.querySelectorAll('.section-header, .pricing-card, .video-editing, .comparison-section, .cta-section');
+            sections.forEach((section, index) => {
+                section.classList.add('fade-in');
+                section.style.animationDelay = `${index * 0.2}s`;
+            });
+            
+            // Check scroll on load
+            checkScroll();
+            
+            // Check scroll on scroll
+            window.addEventListener('scroll', checkScroll);
+            
+            // Add SweetAlert if not loaded
+            if(typeof Swal === 'undefined') {
+                const script = document.createElement('script');
+                script.src = 'https://cdn.jsdelivr.net/npm/sweetalert2@11';
+                document.head.appendChild(script);
+            }
+        });
+        
+        // Add fire effect to popular items
+        function addFireEffects() {
+            const fireElements = document.querySelectorAll('.fire');
+            fireElements.forEach(el => {
+                const fire = document.createElement('span');
+                fire.innerHTML = '🔥';
+                fire.style.position = 'absolute';
+                fire.style.top = '-15px';
+                fire.style.right = '-15px';
+                fire.style.fontSize = '20px';
+                fire.style.animation = 'fire 1s infinite';
+                el.style.position = 'relative';
+                el.appendChild(fire);
+            });
+        }
+        
+        // Call after DOM is loaded
+        setTimeout(addFireEffects, 1000);
+    </script>
+    
+    <!-- SweetAlert -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</body>
+</html>

@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Support Tickets - Thumb Pro</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  
+  <style>
+    * {margin:0; padding:0; box-sizing:border-box; font-family:'Poppins', sans-serif;}
+    body, html {height:100%; overflow-x:hidden; scroll-behavior:smooth;}
+    body{
+      background: linear-gradient(-45deg, #000000, #333333, #000000, #666666);
+      background-size:400% 400%;
+      animation:gradientBG 15s ease infinite;
+      display:flex; flex-direction:column; align-items:center; color:#fff; padding:20px; min-height:100vh;
+    }
+    @keyframes gradientBG{ 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+    .top-header { width:100%; max-width:1400px; display:flex; justify-content:space-between; align-items:center; padding:15px 0; margin-bottom:20px; border-bottom:1px solid rgba(255,255,255,0.1); }
+    .logo{ color:#ff1e1e; font-size:1.8rem; font-weight:800; text-decoration:none; display:flex; align-items:center; gap:10px; }
+    .logo i{font-size:1.5rem}
+    nav{ display:flex; gap:20px; align-items:center; }
+    nav a{ color:#eee; text-decoration:none; font-weight:500; transition:color 0.3s; position:relative; font-size:14px; }
+    nav a:hover{color:#ff1e1e}
+    nav a::after{ content:''; position:absolute; bottom:-5px; left:0; width:0; height:2px; background:#ff1e1e; transition:width 0.3s; }
+    nav a:hover::after{width:100%}
+    .user-info{ display:flex; align-items:center; gap:10px; font-size:14px; }
+    .logout-btn{ padding:8px 15px; background:rgba(255,30,30,0.2); color:#ff1e1e; border:1px solid rgba(255,30,30,0.3); border-radius:6px; cursor:pointer; font-size:12px; transition:all 0.3s; }
+    .logout-btn:hover{ background:rgba(255,30,30,0.3); }
+    .main-container{ width:100%; max-width:1400px; margin:20px auto; display:flex; gap:30px; }
+    .tickets-sidebar{ width:350px; background:rgba(0,0,0,0.7); border-radius:15px; padding:20px; border:1px solid rgba(255,255,255,0.05); height:calc(100vh - 200px); overflow-y:auto; }
+    .sidebar-header{ display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+    .sidebar-header h2{ color:#fff; font-size:20px; }
+    .new-ticket-btn{ background:#ff1e1e; color:#000; border:none; padding:8px 15px; border-radius:8px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:8px; }
+    .new-ticket-btn:hover{ background:#fff; }
+    .ticket-list{ display:flex; flex-direction:column; gap:10px; }
+    .ticket-item{ background:rgba(20,20,20,0.8); border-radius:10px; padding:15px; cursor:pointer; transition:all 0.3s; border-left:4px solid #ff1e1e; }
+    .ticket-item.active{ background:rgba(255,30,30,0.1); border-left-color:#fff; }
+    .ticket-item:hover{ background:rgba(30,30,30,0.8); }
+    .ticket-item-header{ display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+    .ticket-subject{ font-weight:600; color:#fff; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .ticket-status{ padding:4px 10px; border-radius:12px; font-size:10px; font-weight:600; }
+    .status-open{ background:rgba(255,30,30,0.2); color:#ff1e1e; }
+    .status-progress{ background:rgba(255,165,0,0.2); color:#ffa500; }
+    .status-resolved{ background:rgba(0,255,0,0.2); color:#00ff00; }
+    .ticket-item-footer{ display:flex; justify-content:space-between; color:#aaa; font-size:12px; margin-top:8px; }
+    .chat-area{ flex:1; background:rgba(0,0,0,0.7); border-radius:15px; border:1px solid rgba(255,255,255,0.05); display:flex; flex-direction:column; height:calc(100vh - 200px); }
+    .chat-header{ padding:20px; border-bottom:1px solid rgba(255,255,255,0.05); display:flex; justify-content:space-between; align-items:center; }
+    .chat-header-info h3{ color:#fff; font-size:18px; margin-bottom:5px; }
+    .chat-header-info p{ color:#aaa; font-size:12px; display:flex; align-items:center; gap:10px; }
+    .ticket-actions{ display:flex; gap:10px; }
+    .action-btn{ padding:8px 15px; border-radius:6px; border:none; font-size:12px; cursor:pointer; display:flex; align-items:center; gap:5px; }
+    .btn-resolve{ background:rgba(0,255,0,0.2); color:#00ff00; }
+    .btn-delete{ background:rgba(255,0,0,0.2); color:#ff4444; }
+    .messages-container{ flex:1; padding:20px; overflow-y:auto; display:flex; flex-direction:column; gap:15px; }
+    .empty-chat{ text-align:center; padding:40px 20px; color:#666; }
+    .empty-chat i{ font-size:60px; margin-bottom:20px; color:#333; }
+    .message{ max-width:70%; padding:12px 15px; border-radius:15px; position:relative; }
+    .message-user{ align-self:flex-end; background:rgba(255,30,30,0.2); border-bottom-right-radius:5px; }
+    .message-admin{ align-self:flex-start; background:rgba(255,255,255,0.1); border-bottom-left-radius:5px; }
+    .message-sender{ font-size:12px; font-weight:600; margin-bottom:5px; color:#ff1e1e; }
+    .message-text{ line-height:1.5; word-break:break-word; }
+    .message-time{ font-size:10px; color:#888; text-align:right; margin-top:5px; }
+    .chat-input-container{ padding:20px; border-top:1px solid rgba(255,255,255,0.05); display:flex; gap:10px; }
+    .message-input{ flex:1; padding:15px; background:rgba(20,20,20,0.8); border:1px solid rgba(255,255,255,0.1); border-radius:10px; color:#fff; resize:none; height:50px; }
+    .message-input:focus{ outline:none; border-color:#ff1e1e; }
+    .send-btn{ background:#ff1e1e; color:#000; border:none; width:50px; height:50px; border-radius:10px; cursor:pointer; font-size:20px; display:flex; align-items:center; justify-content:center; }
+    .send-btn:hover{ background:#fff; }
+    .modal-overlay{ display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:1000; align-items:center; justify-content:center; padding:20px; }
+    .modal-content{ background:rgba(20,20,20,0.95); border-radius:15px; padding:30px; max-width:500px; width:100%; border:1px solid rgba(255,30,30,0.3); }
+    .modal-header{ display:flex; justify-content:space-between; align-items:center; margin-bottom:25px; }
+    .modal-header h2{ color:#ff1e1e; }
+    .close-modal{ background:transparent; border:none; color:#fff; font-size:28px; cursor:pointer; }
+    .modal-form .form-group{ margin-bottom:20px; }
+    .modal-form label{ display:block; margin-bottom:8px; color:#fff; font-weight:500; }
+    .modal-form input, .modal-form select, .modal-form textarea{ width:100%; padding:12px; background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.1); border-radius:8px; color:#fff; font-size:14px; }
+    .modal-form textarea{ min-height:120px; resize:vertical; }
+    .modal-submit-btn{ width:100%; padding:15px; background:#ff1e1e; color:#000; border:none; border-radius:8px; font-weight:600; cursor:pointer; margin-top:20px; }
+    .modal-submit-btn:hover{ background:#fff; }
+    .spinner{ width:40px; height:40px; border:4px solid rgba(255,255,255,0.1); border-left-color:#ff1e1e; border-radius:50%; animation:spin 1s linear infinite; margin:20px auto; }
+    @keyframes spin{ to{transform:rotate(360deg)} }
+    @media(max-width:1024px){ .main-container{ flex-direction:column; } .tickets-sidebar{ width:100%; height:300px; } .chat-area{ height:500px; } }
+    @media(max-width:768px){ .top-header{ flex-direction:column; gap:15px; text-align:center; } nav{ flex-wrap:wrap; justify-content:center; } .message{ max-width:85%; } }
+  </style>
+</head>
+
+<body>
+<div class="top-header">
+  <a href="index.html" class="logo"><i class="fas fa-ticket-alt"></i>THUMB PRO TICKETS</a>
+  <nav>
+    <a href="thumb.html"><i class="fas fa-images"></i> Gallery</a>
+    <a href="index.html"><i class="fas fa-home"></i> Home</a>
+    <a href="admin-tickets.html?pass=464646" style="color:#ff1e1e"><i class="fas fa-user-shield"></i> Admin</a>
+    <div class="user-info" id="userInfo">
+      <span id="userEmail">Loading...</span>
+      <button class="logout-btn" onclick="logoutUser()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+  </nav>
+</div>
+
+<div class="main-container">
+  <div class="tickets-sidebar">
+    <div class="sidebar-header">
+      <h2><i class="fas fa-ticket-alt"></i> Your Tickets</h2>
+      <button class="new-ticket-btn" onclick="showCreateModal()"><i class="fas fa-plus"></i> New Ticket</button>
+    </div>
+    <div class="ticket-list" id="ticketList"><div class="spinner" id="loadingSpinner"></div></div>
+  </div>
+  <div class="chat-area" id="chatArea">
+    <div class="chat-header" id="chatHeader" style="display:none;">
+      <div class="chat-header-info">
+        <h3 id="chatSubject">Loading...</h3>
+        <p>
+          <span id="chatType">Type: Loading</span> • <span id="chatPriority">Priority: Loading</span> • <span id="chatStatus">Status: Loading</span>
+        </p>
+      </div>
+      <div class="ticket-actions" id="ticketActions">
+        <button class="action-btn btn-resolve" onclick="resolveTicket()"><i class="fas fa-check"></i> Mark Resolved</button>
+        <button class="action-btn btn-delete" onclick="deleteTicket()"><i class="fas fa-trash"></i> Delete</button>
+      </div>
+    </div>
+    <div class="messages-container" id="messagesContainer">
+      <div class="empty-chat"><i class="fas fa-comments"></i><h3>Select a ticket to view messages</h3><p>Choose a ticket from the left sidebar or create a new one</p></div>
+    </div>
+    <div class="chat-input-container" id="chatInput" style="display:none;">
+      <textarea class="message-input" id="messageInput" placeholder="Type your message here..." onkeypress="handleEnterKey(event)"></textarea>
+      <button class="send-btn" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="createModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2><i class="fas fa-plus"></i> Create New Ticket</h2>
+      <button class="close-modal" onclick="hideCreateModal()">×</button>
+    </div>
+    <form class="modal-form" id="createTicketForm">
+      <div class="form-group"><label><i class="fas fa-heading"></i> Subject *</label><input type="text" id="ticketSubject" required placeholder="Brief description of your issue"></div>
+      <div class="form-group"><label><i class="fas fa-tag"></i> Type *</label>
+        <select id="ticketType" required>
+          <option value="">Select type</option><option value="Thumbnail Design">Thumbnail Design</option><option value="Video Editing">Video Editing</option>
+          <option value="Payment Issue">Payment Issue</option><option value="Technical Support">Technical Support</option><option value="Account Issue">Account Issue</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="form-group"><label><i class="fas fa-exclamation-triangle"></i> Priority *</label>
+        <select id="ticketPriority" required><option value="Low">Low</option><option value="Medium" selected>Medium</option><option value="High">High</option><option value="Urgent">Urgent</option></select>
+      </div>
+      <div class="form-group"><label><i class="fas fa-file-alt"></i> Description *</label><textarea id="ticketDescription" required placeholder="Describe your issue in detail..."></textarea></div>
+      <button type="submit" class="modal-submit-btn" id="submitTicketBtn"><i class="fas fa-paper-plane"></i> Create Ticket</button>
+    </form>
+  </div>
+</div>
+
+<script>
+// Firebase Configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyBJnAY8I-pTuBfgg956FGuXsN0fItfbe7w",
+  authDomain: "thumb-ticket.firebaseapp.com",
+  projectId: "thumb-ticket",
+  storageBucket: "thumb-ticket.firebasestorage.app",
+  messagingSenderId: "908495115670",
+  appId: "1:908495115670:web:2f9cd21bbaf6c41f2639b7",
+  measurementId: "G-BEEK168Q8D"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+let currentUser = null;
+let currentTicketId = null;
+let ticketsListener = null;
+let messagesListener = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+  checkAuth();
+  setupEventListeners();
+});
+
+function checkAuth() {
+  auth.onAuthStateChanged(user => {
+    if (user) {
+      currentUser = user;
+      document.getElementById('userEmail').textContent = user.email;
+
+      // Ensure user data is properly stored in localStorage for consistency
+      localStorage.setItem('user_email', user.email);
+      localStorage.setItem('user_name', user.displayName || user.email.split('@')[0]);
+      localStorage.setItem('user_uid', user.uid);
+
+      // Create consistent user object for tp_loggedInUser
+      const userData = {
+        username: user.displayName || user.email.split('@')[0],
+        email: user.email,
+        profilePic: user.photoURL || 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png'
+      };
+
+      // Store in tp_loggedInUser for consistency across the app
+      localStorage.setItem('tp_loggedInUser', JSON.stringify(userData));
+      localStorage.setItem('username', userData.username);
+
+      // Check if user has a profile in localStorage, if not create one
+      const profiles = JSON.parse(localStorage.getItem('tp_profiles') || '{}');
+      if (!profiles[user.email]) {
+        profiles[user.email] = {
+          displayName: user.displayName || user.email.split('@')[0],
+          bio: '',
+          phone: '',
+          location: '',
+          profilePic: user.photoURL || 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png',
+          social: {},
+          preferences: {
+            theme: 'dark',
+            notifications: {
+              orders: true,
+              promotions: true,
+              newsletter: false
+            },
+            privacy: {
+              showProfile: true,
+              showActivity: true,
+              allowMessages: false
+            }
+          },
+          createdAt: new Date().toISOString()
+        };
+        localStorage.setItem('tp_profiles', JSON.stringify(profiles));
+      }
+
+      loadTickets();
+    } else {
+      window.location.href = 'login.html?redirect=tickets';
+    }
+  });
+}
+
+function setupEventListeners() {
+  document.getElementById('createTicketForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    createTicket();
+  });
+}
+
+function showCreateModal() {
+  document.getElementById('createModal').style.display = 'flex';
+}
+function hideCreateModal() {
+  document.getElementById('createModal').style.display = 'none';
+  document.getElementById('createTicketForm').reset();
+}
+
+async function createTicket() {
+  if (!currentUser) return;
+  
+  const subject = document.getElementById('ticketSubject').value.trim();
+  const type = document.getElementById('ticketType').value;
+  const priority = document.getElementById('ticketPriority').value;
+  const description = document.getElementById('ticketDescription').value.trim();
+  
+  if (!subject || subject.length < 5) {
+    alert('Please enter a valid subject (at least 5 characters)'); return;
+  }
+  if (!type) {
+    alert('Please select a ticket type'); return;
+  }
+  if (!description || description.length < 10) {
+    alert('Please enter a detailed description (at least 10 characters)'); return;
+  }
+  
+  const submitBtn = document.getElementById('submitTicketBtn');
+  submitBtn.disabled = true;
+  submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating...';
+  
+  try {
+    const ticketData = {
+      userId: currentUser.uid,
+      userName: currentUser.displayName || currentUser.email.split('@')[0],
+      userEmail: currentUser.email,
+      subject: subject,
+      type: type,
+      priority: priority,
+      description: description,
+      status: 'open',
+      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      unreadCount: 0
+    };
+    
+    const ticketRef = await db.collection('tickets').add(ticketData);
+    const ticketId = ticketRef.id;
+    
+    const initialMessage = {
+      ticketId: ticketId,
+      userId: currentUser.uid,
+      userName: currentUser.displayName || currentUser.email.split('@')[0],
+      userEmail: currentUser.email,
+      message: description,
+      type: 'text',
+      timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+      isAdmin: false
+    };
+    
+    await db.collection('messages').add(initialMessage);
+    
+    alert('Ticket created successfully!');
+    hideCreateModal();
+    loadTickets();
+    
+  } catch (error) {
+    console.error('Error creating ticket:', error);
+    alert('Error creating ticket: ' + error.message);
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Create Ticket';
+  }
+}
+
+async function loadTickets() {
+  if (!currentUser) return;
+  
+  document.getElementById('loadingSpinner').style.display = 'block';
+  if (ticketsListener) ticketsListener();
+  
+  try {
+    ticketsListener = db.collection('tickets')
+      .where('userId', '==', currentUser.uid)
+      .orderBy('updatedAt', 'desc')
+      .onSnapshot(snapshot => {
+        const ticketList = document.getElementById('ticketList');
+        ticketList.innerHTML = '';
+        
+        if (snapshot.empty) {
+          ticketList.innerHTML = `
+            <div style="text-align:center; padding:40px 20px; color:#666;">
+              <i class="fas fa-ticket-alt" style="font-size:40px; margin-bottom:15px;"></i>
+              <h3>No tickets yet</h3>
+              <p>Create your first ticket to get started</p>
+            </div>
+          `;
+          document.getElementById('loadingSpinner').style.display = 'none';
+          return;
+        }
+        
+        snapshot.forEach(doc => {
+          const ticket = { id: doc.id, ...doc.data() };
+          renderTicketItem(ticket);
+        });
+        
+        document.getElementById('loadingSpinner').style.display = 'none';
+        
+        if (!currentTicketId && snapshot.docs.length > 0) {
+          const firstTicket = { id: snapshot.docs[0].id, ...snapshot.docs[0].data() };
+          selectTicket(firstTicket);
+        }
+      }, error => {
+        console.error('Error loading tickets:', error);
+        document.getElementById('loadingSpinner').style.display = 'none';
+      });
+      
+  } catch (error) {
+    console.error('Error setting up tickets listener:', error);
+    document.getElementById('loadingSpinner').style.display = 'none';
+  }
+}
+
+function renderTicketItem(ticket) {
+  const ticketList = document.getElementById('ticketList');
+  const date = ticket.updatedAt ? new Date(ticket.updatedAt.toDate()).toLocaleDateString() : 'N/A';
+  const statusClass = `status-${ticket.status}`;
+  const isActive = currentTicketId === ticket.id ? 'active' : '';
+  
+  const ticketItem = document.createElement('div');
+  ticketItem.className = `ticket-item ${isActive}`;
+  ticketItem.onclick = () => selectTicket(ticket);
+  
+  ticketItem.innerHTML = `
+    <div class="ticket-item-header">
+      <div class="ticket-subject">${ticket.subject}</div>
+      <div class="ticket-status ${statusClass}">${ticket.status}</div>
+    </div>
+    <div style="color:#aaa; font-size:12px; margin-bottom:5px;">${ticket.type} • ${ticket.priority}</div>
+    <div class="ticket-item-footer">
+      <span>${date}</span>
+      ${ticket.unreadCount > 0 ? `<span style="color:#ff1e1e;"><i class="fas fa-envelope"></i> ${ticket.unreadCount}</span>` : ''}
+    </div>
+  `;
+  
+  ticketList.appendChild(ticketItem);
+}
+
+function selectTicket(ticket) {
+  currentTicketId = ticket.id;
+  
+  document.querySelectorAll('.ticket-item').forEach(item => {
+    item.classList.remove('active');
+  });
+  event.currentTarget.classList.add('active');
+  
+  document.getElementById('chatHeader').style.display = 'flex';
+  document.getElementById('chatInput').style.display = 'flex';
+  document.getElementById('messagesContainer').innerHTML = '';
+  
+  document.getElementById('chatSubject').textContent = ticket.subject;
+  document.getElementById('chatType').textContent = `Type: ${ticket.type}`;
+  document.getElementById('chatPriority').textContent = `Priority: ${ticket.priority}`;
+  document.getElementById('chatStatus').textContent = `Status: ${ticket.status}`;
+  
+  loadMessages(ticket.id);
+}
+
+function loadMessages(ticketId) {
+  if (messagesListener) messagesListener();
+  
+  const messagesContainer = document.getElementById('messagesContainer');
+  messagesContainer.innerHTML = '<div class="spinner"></div>';
+  
+  messagesListener = db.collection('messages')
+    .where('ticketId', '==', ticketId)
+    .orderBy('timestamp', 'asc')
+    .onSnapshot(snapshot => {
+      messagesContainer.innerHTML = '';
+      
+      if (snapshot.empty) {
+        messagesContainer.innerHTML = `
+          <div class="empty-chat">
+            <i class="fas fa-comments"></i>
+            <h3>No messages yet</h3>
+            <p>Start the conversation</p>
+          </div>
+        `;
+        return;
+      }
+      
+      snapshot.forEach(doc => {
+        const message = { id: doc.id, ...doc.data() };
+        renderMessage(message);
+      });
+      
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      markMessagesAsRead(ticketId);
+    }, error => {
+      console.error('Error loading messages:', error);
+    });
+}
+
+function renderMessage(message) {
+  const messagesContainer = document.getElementById('messagesContainer');
+  const time = message.timestamp ? new Date(message.timestamp.toDate()).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : '';
+  const messageClass = message.isAdmin ? 'message-admin' : 'message-user';
+  const senderName = message.isAdmin ? 'Admin' : message.userName;
+  
+  const messageDiv = document.createElement('div');
+  messageDiv.className = `message ${messageClass}`;
+  
+  messageDiv.innerHTML = `
+    <div class="message-sender">${senderName}</div>
+    <div class="message-text">${message.message}</div>
+    <div class="message-time">${time}</div>
+  `;
+  
+  messagesContainer.appendChild(messageDiv);
+}
+
+async function sendMessage() {
+  if (!currentTicketId) {
+    alert('Please select a ticket first'); return;
+  }
+  
+  const messageInput = document.getElementById('messageInput');
+  const message = messageInput.value.trim();
+  
+  if (!message) {
+    alert('Please enter a message'); return;
+  }
+  
+  try {
+    await db.collection('messages').add({
+      ticketId: currentTicketId,
+      userId: currentUser.uid,
+      userName: currentUser.displayName || currentUser.email.split('@')[0],
+      userEmail: currentUser.email,
+      message: message,
+      type: 'text',
+      timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+      isAdmin: false
+    });
+    
+    await db.collection('tickets').doc(currentTicketId).update({
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      unreadCount: firebase.firestore.FieldValue.increment(1)
+    });
+    
+    messageInput.value = '';
+    
+  } catch (error) {
+    console.error('Error sending message:', error);
+    alert('Error sending message: ' + error.message);
+  }
+}
+
+function handleEnterKey(event) {
+  if (event.key === 'Enter' && !event.shiftKey) {
+    event.preventDefault();
+    sendMessage();
+  }
+}
+
+async function markMessagesAsRead(ticketId) {
+  try {
+    const unreadMessages = await db.collection('messages')
+      .where('ticketId', '==', ticketId)
+      .where('isAdmin', '==', true)
+      .where('read', '==', false)
+      .get();
+    
+    const batch = db.batch();
+    unreadMessages.forEach(doc => {
+      batch.update(doc.ref, { read: true, readAt: firebase.firestore.FieldValue.serverTimestamp() });
+    });
+    
+    if (!unreadMessages.empty) {
+      await batch.commit();
+      await db.collection('tickets').doc(ticketId).update({ unreadCount: 0 });
+    }
+  } catch (error) {
+    console.error('Error marking messages as read:', error);
+  }
+}
+
+async function resolveTicket() {
+  if (!currentTicketId || !confirm('Mark this ticket as resolved?')) return;
+  
+  try {
+    await db.collection('tickets').doc(currentTicketId).update({
+      status: 'resolved',
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    
+    await db.collection('messages').add({
+      ticketId: currentTicketId,
+      userId: currentUser.uid,
+      userName: currentUser.displayName || currentUser.email.split('@')[0],
+      userEmail: currentUser.email,
+      message: 'Ticket marked as resolved by user.',
+      type: 'text',
+      timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+      isAdmin: false
+    });
+    
+    alert('Ticket marked as resolved');
+  } catch (error) {
+    console.error('Error resolving ticket:', error);
+    alert('Error: ' + error.message);
+  }
+}
+
+async function deleteTicket() {
+  if (!currentTicketId || !confirm('Delete this ticket permanently? This action cannot be undone.')) return;
+  
+  try {
+    await db.collection('tickets').doc(currentTicketId).delete();
+    
+    currentTicketId = null;
+    document.getElementById('chatHeader').style.display = 'none';
+    document.getElementById('chatInput').style.display = 'none';
+    document.getElementById('messagesContainer').innerHTML = `
+      <div class="empty-chat">
+        <i class="fas fa-comments"></i>
+        <h3>Select a ticket to view messages</h3>
+        <p>Choose a ticket from the left sidebar or create a new one</p>
+      </div>
+    `;
+    
+    alert('Ticket deleted successfully');
+  } catch (error) {
+    console.error('Error deleting ticket:', error);
+    alert('Error: ' + error.message);
+  }
+}
+
+function logoutUser() {
+  auth.signOut().then(() => {
+    // Clear all user-related localStorage items
+    localStorage.removeItem('tp_loggedInUser');
+    localStorage.removeItem('username');
+    localStorage.removeItem('user_email');
+    localStorage.removeItem('user_name');
+    localStorage.removeItem('user_uid');
+    localStorage.removeItem('is_admin');
+
+    window.location.href = 'login.html';
+  }).catch(error => {
+    alert('Logout failed: ' + error.message);
+  });
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    hideCreateModal();
+  }
+});
+</script>
+</body>
+</html>

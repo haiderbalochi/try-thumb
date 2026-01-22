@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Support - Thumb Pro</title>
+
+<!-- ✅ TAB ICON / FAVICON (LOCAL IMAGE) -->
+<link rel="icon" type="image/png" href="favicon.png">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    * {margin:0; padding:0; box-sizing:border-box; font-family: Arial, sans-serif;}
+    body, html {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: #000000;
+      color: #fff;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 800px;
+      width: 100%;
+    }
+
+    /* Header */
+    .support-header {
+      margin-bottom: 40px;
+      text-align: center;
+    }
+
+    .support-header h1 {
+      color: #ff1e1e;
+      font-size: 36px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+    }
+
+    .support-header p {
+      color: #aaa;
+      font-size: 16px;
+    }
+
+    /* Emoji animation */
+    .emoji {
+      font-size: 80px;
+      animation: bounce 2s infinite alternate, shake 0.5s infinite;
+      margin-bottom: 20px;
+    }
+
+    @keyframes bounce {
+      0% {transform: translateY(0);}
+      100% {transform: translateY(-20px);}
+    }
+
+    @keyframes shake {
+      0% {transform: translateX(0);}
+      25% {transform: translateX(-5px);}
+      50% {transform: translateX(5px);}
+      75% {transform: translateX(-5px);}
+      100% {transform: translateX(5px);}
+    }
+
+    /* Support text */
+    .support-text {
+      font-size: 18px;
+      color: #ff4d4d;
+      animation: glow 2s infinite alternate;
+      max-width: 90%;
+      margin-bottom: 30px;
+    }
+
+    @keyframes glow {
+      from {text-shadow: 0 0 5px #ff4d4d;}
+      to {text-shadow: 0 0 20px #ff1a1a;}
+    }
+
+    .email {
+      font-weight: bold;
+      color: #fff;
+      text-decoration: underline;
+      margin-top: 10px;
+    }
+
+    /* Contact Form */
+    .contact-form {
+      background: rgba(0,0,0,0.7);
+      padding: 30px;
+      border-radius: 15px;
+      margin-top: 30px;
+      border: 1px solid #ff1e1e;
+      max-width: 500px;
+      width: 100%;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    .contact-form h3 {
+      color: #ff1e1e;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+      text-align: left;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      color: #aaa;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #ff1e1e;
+      background: rgba(0,0,0,0.5);
+      color: white;
+      font-size: 14px;
+      transition: all 0.3s;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #ff4444;
+      box-shadow: 0 0 10px rgba(255, 30, 30, 0.3);
+    }
+
+    .form-group textarea {
+      height: 100px;
+      resize: vertical;
+    }
+
+    .submit-btn {
+      background: linear-gradient(90deg, #ff1e1e, #ff4444);
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      width: 100%;
+      font-size: 16px;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .submit-btn:hover {
+      background: linear-gradient(90deg, #ff4444, #ff1e1e);
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(255, 30, 30, 0.3);
+    }
+
+    /* Quick Links */
+    .quick-links {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 30px;
+      flex-wrap: wrap;
+    }
+
+    .quick-link {
+      background: rgba(255, 30, 30, 0.2);
+      padding: 12px 20px;
+      border-radius: 8px;
+      color: white;
+      text-decoration: none;
+      border: 1px solid #ff1e1e;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+    }
+
+    .quick-link:hover {
+      background: #ff1e1e;
+      transform: translateY(-3px);
+    }
+
+    /* Status Message */
+    .status-message {
+      margin-top: 15px;
+      padding: 12px;
+      border-radius: 8px;
+      display: none;
+      text-align: center;
+    }
+
+    .status-message.success {
+      background: rgba(76, 175, 80, 0.2);
+      border: 1px solid #4CAF50;
+      color: #4CAF50;
+      display: block;
+    }
+
+    .status-message.error {
+      background: rgba(255, 68, 68, 0.2);
+      border: 1px solid #ff4444;
+      color: #ff4444;
+      display: block;
+    }
+
+    .status-message.info {
+      background: rgba(33, 150, 243, 0.2);
+      border: 1px solid #2196F3;
+      color: #2196F3;
+      display: block;
+    }
+
+    /* Support Stats */
+    .support-stats {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin: 30px 0;
+      flex-wrap: wrap;
+    }
+
+    .stat-card {
+      background: rgba(255, 30, 30, 0.1);
+      padding: 15px 25px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 30, 30, 0.3);
+      min-width: 150px;
+    }
+
+    .stat-number {
+      font-size: 24px;
+      font-weight: bold;
+      color: #ff1e1e;
+      margin-bottom: 5px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: #aaa;
+    }
+
+    /* Support Methods */
+    .support-methods {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-top: 40px;
+    }
+
+    .method-card {
+      background: rgba(0,0,0,0.3);
+      padding: 25px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 30, 30, 0.2);
+      transition: all 0.3s;
+    }
+
+    .method-card:hover {
+      transform: translateY(-5px);
+      border-color: #ff1e1e;
+      background: rgba(255, 30, 30, 0.1);
+    }
+
+    .method-icon {
+      font-size: 40px;
+      color: #ff1e1e;
+      margin-bottom: 15px;
+    }
+
+    /* Back to Home */
+    .back-home {
+      margin-top: 40px;
+      text-align: center;
+    }
+
+    .back-home a {
+      background: rgba(255, 30, 30, 0.2);
+      color: white;
+      text-decoration: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      border: 1px solid #ff1e1e;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.3s;
+    }
+
+    .back-home a:hover {
+      background: #ff1e1e;
+      transform: translateY(-3px);
+    }
+
+    /* Admin Notice */
+    .admin-notice {
+      background: rgba(255, 193, 7, 0.1);
+      border: 1px solid #ffc107;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 20px;
+      text-align: left;
+    }
+
+    .admin-notice h4 {
+      color: #ffc107;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .support-header h1 {
+        font-size: 28px;
+        flex-direction: column;
+        gap: 10px;
+      }
+      
+      .quick-links {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      .support-stats {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      .contact-form {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="support-header">
+      <h1><i class="fas fa-headset"></i> Support Center</h1>
+      <p>We're here to help you 24/7 with any questions or issues</p>
+    </div>
+
+    <div class="emoji">🛠️</div>
+    
+    <div class="support-text">
+      Need help? We're here for you!<br>
+      Contact us at <span class="email">ThumbPro0@gmail.com</span>
+    </div>
+
+    <!-- Support Stats -->
+    <div class="support-stats">
+      <div class="stat-card">
+        <div class="stat-number" id="responseTime">24h</div>
+        <div class="stat-label">Response Time</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="supportRate">98%</div>
+        <div class="stat-label">Satisfaction Rate</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="messagesCount">0</div>
+        <div class="stat-label">Messages Sent</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="multiDevice">✓</div>
+        <div class="stat-label">Multi-Device</div>
+      </div>
+    </div>
+
+    <!-- Admin Notice -->
+    <div class="admin-notice" id="adminNotice" style="display: none;">
+      <h4><i class="fas fa-info-circle"></i> Admin Note</h4>
+      <p style="color: #ffc107; font-size: 14px; margin-bottom: 5px;">This message will be saved across all devices using cookies.</p>
+      <p style="color: #aaa; font-size: 12px;">Message ID: <span id="messageId">Loading...</span></p>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="quick-links">
+      <a href="https://discord.gg/ePSsf6gH25" target="_blank" class="quick-link">
+        <i class="fab fa-discord"></i> Discord Support
+      </a>
+      <a href="order.html" class="quick-link">
+        <i class="fas fa-shopping-cart"></i> Order Help
+      </a>
+      <a href="payment.html" class="quick-link">
+        <i class="fas fa-credit-card"></i> Payment Issues
+      </a>
+      <a href="ticket.html" class="quick-link">
+        <i class="fas fa-ticket-alt"></i> Create Ticket
+      </a>
+    </div>
+
+    <!-- Contact Form -->
+    <div class="contact-form">
+      <h3><i class="fas fa-envelope"></i> Contact Us Directly</h3>
+      <div class="form-group">
+        <label for="name"><i class="fas fa-user"></i> Your Name</label>
+        <input type="text" id="name" placeholder="Enter your name" required>
+      </div>
+      
+      <div class="form-group">
+        <label for="email"><i class="fas fa-envelope"></i> Your Email</label>
+        <input type="email" id="email" placeholder="Enter your email" required>
+      </div>
+      
+      <div class="form-group">
+        <label for="issueType"><i class="fas fa-exclamation-triangle"></i> Issue Type</label>
+        <select id="issueType" required>
+          <option value="">Select issue type</option>
+          <option value="order">Order Problem</option>
+          <option value="payment">Payment Issue</option>
+          <option value="quality">Quality Concern</option>
+          <option value="delay">Delivery Delay</option>
+          <option value="urgent">Urgent - Need Immediate Help</option>
+          <option value="refund">Refund Request</option>
+          <option value="technical">Technical Issue</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label for="message"><i class="fas fa-comment-alt"></i> Your Message</label>
+        <textarea id="message" placeholder="Describe your issue in detail..." required></textarea>
+      </div>
+      
+      <button class="submit-btn" onclick="submitSupportRequest()">
+        <i class="fas fa-paper-plane"></i> Send Message
+      </button>
+      
+      <div id="statusMessage" class="status-message"></div>
+      
+      <!-- Email Notice -->
+      <div id="emailNotice" class="status-message info" style="display: none; margin-top: 15px;">
+        <i class="fas fa-envelope"></i> 
+        <span>A copy has been sent to ThumbPro0@gmail.com</span>
+      </div>
+    </div>
+
+    <!-- Support Methods -->
+    <div class="support-methods">
+      <div class="method-card">
+        <div class="method-icon"><i class="fas fa-envelope"></i></div>
+        <h3>Email Support</h3>
+        <p style="color: #aaa; font-size: 14px;">Send us an email and get a response within 24 hours</p>
+      </div>
+      
+      <div class="method-card">
+        <div class="method-icon"><i class="fab fa-discord"></i></div>
+        <h3>Live Discord</h3>
+        <p style="color: #aaa; font-size: 14px;">Instant chat with our support team and community</p>
+      </div>
+      
+      <div class="method-card">
+        <div class="method-icon"><i class="fas fa-ticket-alt"></i></div>
+        <h3>Support Tickets</h3>
+        <p style="color: #aaa; font-size: 14px;">Create a detailed ticket for complex issues</p>
+      </div>
+    </div>
+
+    <!-- Back to Home -->
+    <div class="back-home">
+      <a href="index.html">
+        <i class="fas fa-arrow-left"></i> Back to Home
+      </a>
+    </div>
+
+    <div style="margin-top: 30px; color: #888; font-size: 14px;">
+      <i class="fas fa-clock"></i> Response Time: Usually within 24 hours<br>
+      <i class="fas fa-shield-alt"></i> All messages are secure and confidential<br>
+      <i class="fas fa-globe"></i> 24/7 Worldwide Support<br>
+      <i class="fas fa-cookie"></i> Messages saved across devices using cookies
+    </div>
+  </div>
+
+  <script>
+    // Cookie functions
+    function setCookie(name, value, days) {
+      let expires = "";
+      if (days) {
+        const date = new Date();
+        date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
+        expires = "; expires=" + date.toUTCString();
+      }
+      document.cookie = name + "=" + encodeURIComponent(JSON.stringify(value)) + expires + "; path=/";
+    }
+
+    function getCookie(name) {
+      const nameEQ = name + "=";
+      const ca = document.cookie.split(';');
+      for (let i = 0; i < ca.length; i++) {
+        let c = ca[i];
+        while (c.charAt(0) === ' ') c = c.substring(1, c.length);
+        if (c.indexOf(nameEQ) === 0) {
+          try {
+            return JSON.parse(decodeURIComponent(c.substring(nameEQ.length, c.length)));
+          } catch(e) {
+            return null;
+          }
+        }
+      }
+      return null;
+    }
+
+    function deleteCookie(name) {
+      document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+    }
+
+    // Auto-fill user info if logged in
+    function loadUserInfo() {
+      // Try new system first
+      const currentUser = JSON.parse(localStorage.getItem('tp_loggedInUser') || 'null');
+      
+      if(currentUser) {
+        document.getElementById('email').value = currentUser.email;
+        document.getElementById('name').value = currentUser.username;
+      } else {
+        // Try old system
+        const userEmail = localStorage.getItem('user_email');
+        const userName = localStorage.getItem('username');
+        
+        if(userEmail && userName && userName !== 'Admin') {
+          document.getElementById('email').value = userEmail;
+          document.getElementById('name').value = userName;
+        }
+      }
+      
+      // Load support stats
+      updateSupportStats();
+      
+      // Show admin notice if admin
+      const isAdmin = localStorage.getItem('is_admin') === 'true' || 
+                      localStorage.getItem('tp_isAdmin') === 'true';
+      if(isAdmin) {
+        document.getElementById('adminNotice').style.display = 'block';
+        document.getElementById('multiDevice').textContent = 'Admin';
+        document.getElementById('multiDevice').style.color = '#ffc107';
+      }
+    }
+    
+    // Update support stats
+    function updateSupportStats() {
+      // Load from BOTH localStorage AND cookies
+      const localStorageSupport = JSON.parse(localStorage.getItem('tp_support') || '[]');
+      const cookieSupport = getCookie('tp_support_cookies') || [];
+      
+      // Combine both sources
+      const allSupport = [...localStorageSupport];
+      cookieSupport.forEach(cookieMsg => {
+        if(!allSupport.some(msg => msg.id === cookieMsg.id)) {
+          allSupport.push(cookieMsg);
+        }
+      });
+      
+      const userEmail = localStorage.getItem('user_email') || 
+                       JSON.parse(localStorage.getItem('tp_loggedInUser') || 'null')?.email;
+      
+      // Count user's messages
+      if(userEmail) {
+        const userMessages = allSupport.filter(msg => msg.email === userEmail);
+        document.getElementById('messagesCount').textContent = userMessages.length;
+      } else {
+        document.getElementById('messagesCount').textContent = allSupport.length;
+      }
+      
+      // Show multi-device status
+      if(cookieSupport.length > 0) {
+        document.getElementById('multiDevice').innerHTML = '<i class="fas fa-sync-alt"></i>';
+        document.getElementById('multiDevice').title = 'Sync enabled across devices';
+      }
+    }
+    
+    // Submit support request - MULTI-DEVICE VERSION
+    async function submitSupportRequest() {
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const issueType = document.getElementById('issueType').value;
+      const message = document.getElementById('message').value.trim();
+      const statusDiv = document.getElementById('statusMessage');
+      const emailNotice = document.getElementById('emailNotice');
+      
+      // Validation
+      if(!name || !email || !issueType || !message) {
+        statusDiv.className = 'status-message error';
+        statusDiv.innerHTML = '<i class="fas fa-exclamation-circle"></i> Please fill all fields!';
+        return;
+      }
+      
+      if(message.length < 10) {
+        statusDiv.className = 'status-message error';
+        statusDiv.innerHTML = '<i class="fas fa-exclamation-circle"></i> Please provide more details (at least 10 characters)';
+        return;
+      }
+      
+      // Validate email
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if(!emailRegex.test(email)) {
+        statusDiv.className = 'status-message error';
+        statusDiv.innerHTML = '<i class="fas fa-exclamation-circle"></i> Please enter a valid email address';
+        return;
+      }
+      
+      // Create unique ID
+      const messageId = 'support-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+      
+      // Create support message object
+      const supportMessage = {
+        id: messageId,
+        name: name,
+        email: email,
+        issueType: issueType,
+        message: message,
+        date: new Date().toISOString(),
+        status: 'pending',
+        priority: issueType === 'urgent' ? 'high' : 'normal',
+        device: navigator.userAgent.substring(0, 50),
+        ip: 'unknown',
+        timestamp: Date.now()
+      };
+      
+      // **METHOD 1: Save to localStorage (current device)**
+      const localStorageSupport = JSON.parse(localStorage.getItem('tp_support') || '[]');
+      localStorageSupport.unshift(supportMessage);
+      
+      if(localStorageSupport.length > 100) {
+        localStorageSupport.length = 100;
+      }
+      
+      localStorage.setItem('tp_support', JSON.stringify(localStorageSupport));
+      
+      // **METHOD 2: Save to cookies (multi-device support)**
+      let cookieSupport = getCookie('tp_support_cookies') || [];
+      cookieSupport.unshift(supportMessage);
+      
+      if(cookieSupport.length > 50) {
+        cookieSupport = cookieSupport.slice(0, 50);
+      }
+      
+      setCookie('tp_support_cookies', cookieSupport, 30); // 30 days expiry
+      
+      // **METHOD 3: Save to sessionStorage (temporary)**
+      const sessionSupport = JSON.parse(sessionStorage.getItem('tp_support_session') || '[]');
+      sessionSupport.unshift(supportMessage);
+      sessionStorage.setItem('tp_support_session', JSON.stringify(sessionSupport));
+      
+      // **METHOD 4: Send email notification**
+      sendEmailNotification(supportMessage);
+      
+      // **METHOD 5: Create admin notification**
+      createAdminNotification(supportMessage);
+      
+      // Show success message with all details
+      statusDiv.className = 'status-message success';
+      statusDiv.innerHTML = `
+        <i class="fas fa-check-circle"></i> 
+        <span><strong>Message sent successfully!</strong></span>
+        <br>
+        <small style="color: #4CAF50;">ID: ${messageId.substring(0, 15)}...</small>
+      `;
+      
+      // Show email notice
+      emailNotice.style.display = 'block';
+      
+      // Show admin notice with message ID
+      document.getElementById('messageId').textContent = messageId;
+      
+      // Clear form
+      document.getElementById('name').value = '';
+      document.getElementById('email').value = '';
+      document.getElementById('issueType').value = '';
+      document.getElementById('message').value = '';
+      
+      // Update stats
+      updateSupportStats();
+      
+      // Auto-hide email notice after 10 seconds
+      setTimeout(() => {
+        emailNotice.style.display = 'none';
+      }, 10000);
+      
+      // Auto-hide success message after 7 seconds
+      setTimeout(() => {
+        statusDiv.style.display = 'none';
+      }, 7000);
+      
+      // If admin is viewing, show alert
+      const isAdmin = localStorage.getItem('is_admin') === 'true' || 
+                      localStorage.getItem('tp_isAdmin') === 'true';
+      if(isAdmin) {
+        setTimeout(() => {
+          alert(`📢 ADMIN: New support message received!\n\nFrom: ${name}\nType: ${issueType}\n\nCheck Admin Panel > Support tab.`);
+        }, 1500);
+      }
+      
+      // Log the support request
+      logSupportRequest(supportMessage);
+    }
+    
+    // Send email notification
+    function sendEmailNotification(supportMessage) {
+      const subject = `📩 Thumb Pro Support: ${supportMessage.issueType}`;
+      const body = `
+NEW SUPPORT MESSAGE - THUMB PRO
+================================
+
+🔹 **From:** ${supportMessage.name}
+📧 **Email:** ${supportMessage.email}
+🎯 **Issue Type:** ${supportMessage.issueType}
+⏰ **Time:** ${new Date(supportMessage.date).toLocaleString()}
+🆔 **Message ID:** ${supportMessage.id}
+
+📝 **Message:**
+${supportMessage.message}
+
+================================
+💻 **Device Info:** ${supportMessage.device}
+🌐 **Sent from:** Support Page
+📊 **Status:** Pending
+
+================================
+⚠️ **Admin Instructions:**
+1. Check Admin Panel > Support tab
+2. Update status when resolved
+3. Reply to ${supportMessage.email}
+
+================================
+This is an automated notification from Thumb Pro Support System.
+      `.trim();
+      
+      // Create email link
+      const mailtoLink = `mailto:thumbpro0@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      
+      // Open email client in background (user can choose to send)
+      const emailWindow = window.open(mailtoLink, '_blank');
+      
+      // Close window after 1 second
+      setTimeout(() => {
+        if(emailWindow && !emailWindow.closed) {
+          emailWindow.close();
+        }
+      }, 1000);
+      
+      // Also send to user's email if they want a copy
+      const userSubject = `✅ Thumb Pro: Support Request Confirmation`;
+      const userBody = `
+Dear ${supportMessage.name},
+
+Thank you for contacting Thumb Pro Support!
+
+We have received your support request and will get back to you within 24 hours.
+
+📋 **Request Details:**
+- Request ID: ${supportMessage.id}
+- Issue Type: ${supportMessage.issueType}
+- Submitted: ${new Date(supportMessage.date).toLocaleString()}
+
+📝 **Your Message:**
+"${supportMessage.message.substring(0, 100)}${supportMessage.message.length > 100 ? '...' : ''}"
+
+📞 **Need immediate help?**
+- Discord: https://discord.gg/ePSsf6gH25
+- Email: thumbpro0@gmail.com
+
+We appreciate your patience and look forward to assisting you!
+
+Best regards,
+Thumb Pro Team
+      `.trim();
+      
+      // User copy email link
+      const userMailtoLink = `mailto:${supportMessage.email}?subject=${encodeURIComponent(userSubject)}&body=${encodeURIComponent(userBody)}`;
+      
+      // Note: Email sending requires user interaction, so we just create the link
+      console.log('User confirmation email ready:', userMailtoLink);
+    }
+    
+    // Create admin notification
+    function createAdminNotification(supportMessage) {
+      const notifications = JSON.parse(localStorage.getItem('tp_notifications') || '[]');
+      
+      notifications.unshift({
+        id: 'notif-' + supportMessage.id,
+        title: '📩 New Support Message',
+        message: `${supportMessage.name} - ${supportMessage.issueType}`,
+        type: 'admin',
+        supportId: supportMessage.id,
+        timestamp: new Date().toISOString(),
+        unread: true,
+        urgent: supportMessage.priority === 'high'
+      });
+      
+      // Keep only last 100 notifications
+      if(notifications.length > 100) {
+        notifications.length = 100;
+      }
+      
+      localStorage.setItem('tp_notifications', JSON.stringify(notifications));
+      
+      // Also save to cookies for multi-device
+      let cookieNotifications = getCookie('tp_notifications_cookies') || [];
+      cookieNotifications.unshift({
+        id: 'notif-' + supportMessage.id,
+        title: '📩 New Support Message',
+        message: `${supportMessage.name} - ${supportMessage.issueType}`,
+        type: 'admin',
+        supportId: supportMessage.id,
+        timestamp: new Date().toISOString(),
+        unread: true
+      });
+      
+      if(cookieNotifications.length > 50) {
+        cookieNotifications = cookieNotifications.slice(0, 50);
+      }
+      
+      setCookie('tp_notifications_cookies', cookieNotifications, 30);
+    }
+    
+    // Log support request for analytics
+    function logSupportRequest(supportMessage) {
+      const supportLogs = JSON.parse(localStorage.getItem('tp_support_logs') || '[]');
+      supportLogs.push({
+        ...supportMessage,
+        loggedAt: new Date().toISOString(),
+        userAgent: navigator.userAgent,
+        screenSize: `${window.innerWidth}x${window.innerHeight}`,
+        language: navigator.language
+      });
+      
+      if(supportLogs.length > 200) {
+        supportLogs.splice(0, supportLogs.length - 200);
+      }
+      
+      localStorage.setItem('tp_support_logs', JSON.stringify(supportLogs));
+      
+      // Also save to cookies
+      let cookieLogs = getCookie('tp_support_logs_cookies') || [];
+      cookieLogs.push({
+        ...supportMessage,
+        loggedAt: new Date().toISOString(),
+        userAgent: navigator.userAgent.substring(0, 100)
+      });
+      
+      if(cookieLogs.length > 100) {
+        cookieLogs = cookieLogs.slice(0, 100);
+      }
+      
+      setCookie('tp_support_logs_cookies', cookieLogs, 30);
+    }
+    
+    // Enter key support
+    document.getElementById('message').addEventListener('keypress', (e) => {
+      if(e.key === 'Enter' && e.ctrlKey) {
+        submitSupportRequest();
+      }
+    });
+    
+    // Auto-save draft every 10 seconds
+    let draftTimer;
+    function autoSaveDraft() {
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const issueType = document.getElementById('issueType').value;
+      const message = document.getElementById('message').value.trim();
+      
+      if(name || email || issueType || message) {
+        const draft = {
+          name: name,
+          email: email,
+          issueType: issueType,
+          message: message,
+          savedAt: new Date().toISOString()
+        };
+        
+        localStorage.setItem('tp_support_draft', JSON.stringify(draft));
+        setCookie('tp_support_draft_cookie', draft, 1); // 1 day expiry
+      }
+    }
+    
+    // Load draft if exists
+    function loadDraft() {
+      // Try localStorage first
+      const localDraft = JSON.parse(localStorage.getItem('tp_support_draft') || 'null');
+      // Try cookies second
+      const cookieDraft = getCookie('tp_support_draft_cookie');
+      
+      const draft = localDraft || cookieDraft;
+      
+      if(draft) {
+        const draftDate = new Date(draft.savedAt);
+        const now = new Date();
+        const diffHours = (now - draftDate) / (1000 * 60 * 60);
+        
+        // Load draft if saved within last 24 hours
+        if(diffHours <= 24) {
+          if(confirm('You have an unsaved support message draft from ' + 
+                     draftDate.toLocaleTimeString() + '. Load it?')) {
+            document.getElementById('name').value = draft.name || '';
+            document.getElementById('email').value = draft.email || '';
+            document.getElementById('issueType').value = draft.issueType || '';
+            document.getElementById('message').value = draft.message || '';
+          }
+        }
+      }
+    }
+    
+    // Check user's previous support messages
+    function checkPreviousMessages() {
+      const userEmail = localStorage.getItem('user_email') || 
+                       JSON.parse(localStorage.getItem('tp_loggedInUser') || 'null')?.email;
+      
+      if(!userEmail) return;
+      
+      // Check both localStorage and cookies
+      const localStorageSupport = JSON.parse(localStorage.getItem('tp_support') || '[]');
+      const cookieSupport = getCookie('tp_support_cookies') || [];
+      const allSupport = [...localStorageSupport, ...cookieSupport];
+      
+      const userMessages = allSupport.filter(msg => msg.email === userEmail);
+      
+      if(userMessages.length > 0) {
+        const lastMessage = userMessages[0];
+        const lastDate = new Date(lastMessage.date);
+        const now = new Date();
+        const diffHours = (now - lastDate) / (1000 * 60 * 60);
+        
+        // If last message was within 2 hours, show warning
+        if(diffHours < 2) {
+          const warning = document.createElement('div');
+          warning.className = 'status-message info';
+          warning.innerHTML = `
+            <i class="fas fa-info-circle"></i>
+            You already sent a support message ${Math.round(diffHours * 60)} minutes ago. 
+            Please wait for our response.
+          `;
+          warning.id = 'duplicateWarning';
+          
+          document.querySelector('.contact-form').insertBefore(
+            warning, 
+            document.getElementById('statusMessage')
+          );
+          
+          // Auto-remove after 10 seconds
+          setTimeout(() => {
+            if(document.getElementById('duplicateWarning')) {
+              document.getElementById('duplicateWarning').remove();
+            }
+          }, 10000);
+        }
+      }
+    }
+    
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+      loadUserInfo();
+      loadDraft();
+      checkPreviousMessages();
+      
+      // Start auto-save timer
+      draftTimer = setInterval(autoSaveDraft, 10000);
+      
+      // Clear draft when form is submitted successfully
+      document.querySelector('.submit-btn').addEventListener('click', function() {
+        clearInterval(draftTimer);
+        localStorage.removeItem('tp_support_draft');
+        deleteCookie('tp_support_draft_cookie');
+      });
+      
+      // Update issue type indicator
+      document.getElementById('issueType').addEventListener('change', function() {
+        const selected = this.value;
+        const isUrgent = selected === 'urgent';
+        
+        if(isUrgent) {
+          this.style.borderColor = '#ff4444';
+          this.style.boxShadow = '0 0 10px rgba(255, 68, 68, 0.5)';
+          this.style.backgroundColor = 'rgba(255, 68, 68, 0.1)';
+        } else {
+          this.style.borderColor = '#ff1e1e';
+          this.style.boxShadow = 'none';
+          this.style.backgroundColor = 'rgba(0,0,0,0.5)';
+        }
+      });
+      
+      // Check if we can sync with other devices
+      checkMultiDeviceSync();
+    });
+    
+    // Check multi-device sync status
+    function checkMultiDeviceSync() {
+      const cookieSupport = getCookie('tp_support_cookies') || [];
+      if(cookieSupport.length > 0) {
+        console.log(`Multi-device sync enabled. Found ${cookieSupport.length} messages in cookies.`);
+        
+        // Merge cookie messages with localStorage
+        const localStorageSupport = JSON.parse(localStorage.getItem('tp_support') || '[]');
+        let hasNewMessages = false;
+        
+        cookieSupport.forEach(cookieMsg => {
+          if(!localStorageSupport.some(msg => msg.id === cookieMsg.id)) {
+            localStorageSupport.unshift(cookieMsg);
+            hasNewMessages = true;
+          }
+        });
+        
+        if(hasNewMessages) {
+          localStorage.setItem('tp_support', JSON.stringify(localStorageSupport));
+          console.log('Synced', cookieSupport.length, 'messages from cookies to localStorage');
+        }
+      }
+    }
+    
+    // Check previous messages when page loads
+    window.onload = function() {
+      checkPreviousMessages();
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thumb Pro Games - Snake & Racing</title>
+    
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Header */
+        .game-header {
+            background: linear-gradient(90deg, #ff1e1e, #ff6b6b);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 5px 30px rgba(255, 30, 30, 0.3);
+        }
+        
+        .game-header h1 {
+            font-size: 42px;
+            margin-bottom: 10px;
+            text-shadow: 0 3px 10px rgba(0,0,0,0.3);
+        }
+        
+        .game-header p {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+        
+        /* Game Selector */
+        .game-selector {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+            padding: 0 20px;
+        }
+        
+        .game-tab {
+            background: rgba(255, 30, 30, 0.2);
+            padding: 15px 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .game-tab.active {
+            background: #ff1e1e;
+            border-color: #ff1e1e;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 30, 30, 0.4);
+        }
+        
+        .game-tab:hover:not(.active) {
+            border-color: #ff1e1e;
+            background: rgba(255, 30, 30, 0.3);
+        }
+        
+        /* Game Container */
+        .game-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Game Area */
+        .game-area {
+            background: rgba(0,0,0,0.3);
+            border-radius: 20px;
+            padding: 30px;
+            border: 2px solid rgba(255, 30, 30, 0.2);
+            display: none;
+        }
+        
+        .game-area.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .game-title {
+            text-align: center;
+            font-size: 32px;
+            margin-bottom: 20px;
+            color: #ff1e1e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        /* Canvas */
+        .game-canvas {
+            display: block;
+            margin: 0 auto;
+            border: 3px solid #ff1e1e;
+            border-radius: 10px;
+            background: #000;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        
+        /* Game Stats */
+        .game-stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 25px 0;
+            flex-wrap: wrap;
+        }
+        
+        .stat-box {
+            background: rgba(255, 30, 30, 0.1);
+            padding: 15px 25px;
+            border-radius: 10px;
+            text-align: center;
+            min-width: 150px;
+            border: 1px solid rgba(255, 30, 30, 0.3);
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #ff1e1e;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #888;
+        }
+        
+        /* Controls */
+        .game-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .control-btn {
+            padding: 12px 25px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+            font-size: 16px;
+        }
+        
+        .control-btn.primary {
+            background: linear-gradient(45deg, #ff1e1e, #ff4444);
+            color: white;
+        }
+        
+        .control-btn.secondary {
+            background: rgba(255, 30, 30, 0.2);
+            color: white;
+            border: 1px solid #ff1e1e;
+        }
+        
+        .control-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 30, 30, 0.4);
+        }
+        
+        /* Snake Controls */
+        .snake-controls {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            max-width: 300px;
+            margin: 20px auto;
+        }
+        
+        .snake-btn {
+            padding: 15px;
+            font-size: 20px;
+            background: rgba(76, 175, 80, 0.2);
+            color: white;
+            border: 1px solid #4CAF50;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        
+        .snake-btn.up { grid-column: 2; }
+        .snake-btn.down { grid-column: 2; grid-row: 3; }
+        .snake-btn.left { grid-column: 1; grid-row: 2; }
+        .snake-btn.right { grid-column: 3; grid-row: 2; }
+        
+        /* Racing Controls */
+        .racing-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .racing-btn {
+            padding: 15px 25px;
+            font-size: 18px;
+            background: rgba(255, 152, 0, 0.2);
+            color: white;
+            border: 1px solid #ff9800;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        
+        /* Instructions */
+        .instructions {
+            background: rgba(0,0,0,0.3);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+            border-left: 4px solid #ff1e1e;
+        }
+        
+        .instructions h3 {
+            color: #ff1e1e;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        /* Footer */
+        .footer-nav {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .footer-nav a {
+            color: #aaa;
+            text-decoration: none;
+            margin: 0 15px;
+            transition: color 0.3s;
+        }
+        
+        .footer-nav a:hover {
+            color: #ff1e1e;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .game-header h1 {
+                font-size: 32px;
+            }
+            
+            .game-selector {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .game-tab {
+                width: 100%;
+                max-width: 300px;
+                justify-content: center;
+            }
+            
+            .game-canvas {
+                width: 100%;
+                max-width: 400px;
+                height: auto;
+            }
+            
+            .stat-box {
+                min-width: 120px;
+                padding: 12px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="game-header">
+        <h1><i class="fas fa-gamepad"></i> THUMB PRO GAMES</h1>
+        <p>Play 2 Awesome Games - Snake & Racing!</p>
+    </header>
+    
+    <!-- Game Selector -->
+    <div class="game-selector">
+        <div class="game-tab active" onclick="switchGame('snake')">
+            <i class="fas fa-snake"></i> SNAKE GAME
+        </div>
+        <div class="game-tab" onclick="switchGame('racing')">
+            <i class="fas fa-car"></i> RACING GAME
+        </div>
+    </div>
+    
+    <!-- Snake Game -->
+    <div class="game-container">
+        <div id="snakeGame" class="game-area active">
+            <h2 class="game-title"><i class="fas fa-snake"></i> CLASSIC SNAKE</h2>
+            
+            <canvas id="snakeCanvas" class="game-canvas" width="600" height="400"></canvas>
+            
+            <div class="game-stats">
+                <div class="stat-box">
+                    <div class="stat-value" id="snakeScore">0</div>
+                    <div class="stat-label">SCORE</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="snakeLength">3</div>
+                    <div class="stat-label">LENGTH</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="snakeHighScore">0</div>
+                    <div class="stat-label">HIGH SCORE</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="snakeSpeed">1x</div>
+                    <div class="stat-label">SPEED</div>
+                </div>
+            </div>
+            
+            <div class="snake-controls">
+                <button class="snake-btn up" onclick="snakeChangeDirection('up')">
+                    <i class="fas fa-arrow-up"></i>
+                </button>
+                <button class="snake-btn left" onclick="snakeChangeDirection('left')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <button class="snake-btn right" onclick="snakeChangeDirection('right')">
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+                <button class="snake-btn down" onclick="snakeChangeDirection('down')">
+                    <i class="fas fa-arrow-down"></i>
+                </button>
+            </div>
+            
+            <div class="game-controls">
+                <button class="control-btn primary" onclick="startSnakeGame()">
+                    <i class="fas fa-play"></i> START GAME
+                </button>
+                <button class="control-btn secondary" onclick="pauseSnakeGame()">
+                    <i class="fas fa-pause"></i> PAUSE
+                </button>
+                <button class="control-btn secondary" onclick="resetSnakeGame()">
+                    <i class="fas fa-redo"></i> RESET
+                </button>
+            </div>
+            
+            <div class="instructions">
+                <h3><i class="fas fa-info-circle"></i> HOW TO PLAY</h3>
+                <p style="color: #aaa; line-height: 1.6;">
+                    • Use arrow buttons or keyboard arrows to control the snake<br>
+                    • Eat the red food to grow longer and earn points<br>
+                    • Don't hit the walls or your own tail<br>
+                    • Game speeds up as you get longer<br>
+                    • Press P to pause, R to reset
+                </p>
+            </div>
+        </div>
+        
+        <!-- Racing Game -->
+        <div id="racingGame" class="game-area">
+            <h2 class="game-title"><i class="fas fa-car"></i> SPEED RACER</h2>
+            
+            <canvas id="racingCanvas" class="game-canvas" width="600" height="500"></canvas>
+            
+            <div class="game-stats">
+                <div class="stat-box">
+                    <div class="stat-value" id="racingScore">0</div>
+                    <div class="stat-label">SCORE</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="racingSpeed">0</div>
+                    <div class="stat-label">SPEED</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="racingDistance">0</div>
+                    <div class="stat-label">DISTANCE</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="racingHighScore">0</div>
+                    <div class="stat-label">HIGH SCORE</div>
+                </div>
+            </div>
+            
+            <div class="racing-controls">
+                <button class="racing-btn" onclick="racingMove('left')">
+                    <i class="fas fa-arrow-left"></i> LEFT
+                </button>
+                <button class="racing-btn" onclick="racingMove('right')">
+                    <i class="fas fa-arrow-right"></i> RIGHT
+                </button>
+                <button class="racing-btn" style="background: rgba(255, 30, 30, 0.2); border-color: #ff1e1e;" onclick="racingBoost()">
+                    <i class="fas fa-bolt"></i> BOOST
+                </button>
+            </div>
+            
+            <div class="game-controls">
+                <button class="control-btn primary" onclick="startRacingGame()">
+                    <i class="fas fa-play"></i> START RACE
+                </button>
+                <button class="control-btn secondary" onclick="pauseRacingGame()">
+                    <i class="fas fa-pause"></i> PAUSE
+                </button>
+                <button class="control-btn secondary" onclick="resetRacingGame()">
+                    <i class="fas fa-redo"></i> RESET
+                </button>
+            </div>
+            
+            <div class="instructions">
+                <h3><i class="fas fa-info-circle"></i> HOW TO PLAY</h3>
+                <p style="color: #aaa; line-height: 1.6;">
+                    • Use LEFT/RIGHT buttons or A/D keys to steer<br>
+                    • Avoid red obstacles - they slow you down<br>
+                    • Collect green coins for bonus points<br>
+                    • Use BOOST for temporary speed boost<br>
+                    • Go as far as possible without crashing!
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <div class="footer-nav">
+        <a href="index.html"><i class="fas fa-home"></i> Home</a>
+        <a href="games.html"><i class="fas fa-gamepad"></i> Games</a>
+        <a href="support.html"><i class="fas fa-headset"></i> Support</a>
+        <a href="pricing.html"><i class="fas fa-tags"></i> Pricing</a>
+    </div>
+
+    <script>
+        // =============================
+        // SNAKE GAME
+        // =============================
+        const snakeCanvas = document.getElementById('snakeCanvas');
+        const snakeCtx = snakeCanvas.getContext('2d');
+        
+        let snakeGame = {
+            running: false,
+            score: 0,
+            highScore: 0,
+            speed: 150,
+            direction: 'right',
+            nextDirection: 'right',
+            snake: [
+                {x: 100, y: 200},
+                {x: 90, y: 200},
+                {x: 80, y: 200}
+            ],
+            food: {x: 0, y: 0},
+            gridSize: 10
+        };
+        
+        // Load high score
+        function loadSnakeHighScore() {
+            const saved = localStorage.getItem('snakeHighScore');
+            if(saved) {
+                snakeGame.highScore = parseInt(saved);
+                document.getElementById('snakeHighScore').textContent = snakeGame.highScore;
+            }
+        }
+        
+        // Save high score
+        function saveSnakeHighScore() {
+            if(snakeGame.score > snakeGame.highScore) {
+                snakeGame.highScore = snakeGame.score;
+                localStorage.setItem('snakeHighScore', snakeGame.highScore);
+                document.getElementById('snakeHighScore').textContent = snakeGame.highScore;
+            }
+        }
+        
+        // Generate food
+        function generateFood() {
+            const maxX = Math.floor(snakeCanvas.width / snakeGame.gridSize) - 1;
+            const maxY = Math.floor(snakeCanvas.height / snakeGame.gridSize) - 1;
+            
+            snakeGame.food = {
+                x: Math.floor(Math.random() * maxX) * snakeGame.gridSize,
+                y: Math.floor(Math.random() * maxY) * snakeGame.gridSize
+            };
+            
+            // Make sure food doesn't spawn on snake
+            for(let segment of snakeGame.snake) {
+                if(segment.x === snakeGame.food.x && segment.y === snakeGame.food.y) {
+                    generateFood();
+                    break;
+                }
+            }
+        }
+        
+        // Draw snake
+        function drawSnake() {
+            // Clear canvas
+            snakeCtx.fillStyle = '#000';
+            snakeCtx.fillRect(0, 0, snakeCanvas.width, snakeCanvas.height);
+            
+            // Draw snake
+            snakeGame.snake.forEach((segment, index) => {
+                if(index === 0) {
+                    // Head
+                    snakeCtx.fillStyle = '#4CAF50';
+                    snakeCtx.fillRect(segment.x, segment.y, snakeGame.gridSize, snakeGame.gridSize);
+                    
+                    // Eyes
+                    snakeCtx.fillStyle = '#000';
+                    if(snakeGame.direction === 'right') {
+                        snakeCtx.fillRect(segment.x + 7, segment.y + 2, 2, 2);
+                        snakeCtx.fillRect(segment.x + 7, segment.y + 6, 2, 2);
+                    } else if(snakeGame.direction === 'left') {
+                        snakeCtx.fillRect(segment.x + 1, segment.y + 2, 2, 2);
+                        snakeCtx.fillRect(segment.x + 1, segment.y + 6, 2, 2);
+                    } else if(snakeGame.direction === 'up') {
+                        snakeCtx.fillRect(segment.x + 2, segment.y + 1, 2, 2);
+                        snakeCtx.fillRect(segment.x + 6, segment.y + 1, 2, 2);
+                    } else {
+                        snakeCtx.fillRect(segment.x + 2, segment.y + 7, 2, 2);
+                        snakeCtx.fillRect(segment.x + 6, segment.y + 7, 2, 2);
+                    }
+                } else {
+                    // Body
+                    snakeCtx.fillStyle = '#8BC34A';
+                    snakeCtx.fillRect(segment.x, segment.y, snakeGame.gridSize, snakeGame.gridSize);
+                    
+                    // Body pattern
+                    snakeCtx.fillStyle = '#4CAF50';
+                    snakeCtx.fillRect(segment.x + 2, segment.y + 2, 6, 6);
+                }
+            });
+            
+            // Draw food
+            snakeCtx.fillStyle = '#ff1e1e';
+            snakeCtx.beginPath();
+            snakeCtx.arc(
+                snakeGame.food.x + snakeGame.gridSize/2,
+                snakeGame.food.y + snakeGame.gridSize/2,
+                snakeGame.gridSize/2, 0, Math.PI * 2
+            );
+            snakeCtx.fill();
+            
+            // Draw grid lines
+            snakeCtx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+            snakeCtx.lineWidth = 1;
+            
+            for(let x = 0; x < snakeCanvas.width; x += snakeGame.gridSize) {
+                snakeCtx.beginPath();
+                snakeCtx.moveTo(x, 0);
+                snakeCtx.lineTo(x, snakeCanvas.height);
+                snakeCtx.stroke();
+            }
+            
+            for(let y = 0; y < snakeCanvas.height; y += snakeGame.gridSize) {
+                snakeCtx.beginPath();
+                snakeCtx.moveTo(0, y);
+                snakeCtx.lineTo(snakeCanvas.width, y);
+                snakeCtx.stroke();
+            }
+            
+            // Update UI
+            document.getElementById('snakeScore').textContent = snakeGame.score;
+            document.getElementById('snakeLength').textContent = snakeGame.snake.length;
+            document.getElementById('snakeSpeed').textContent = (150 / snakeGame.speed).toFixed(1) + 'x';
+        }
+        
+        // Move snake
+        function moveSnake() {
+            if(!snakeGame.running) return;
+            
+            snakeGame.direction = snakeGame.nextDirection;
+            
+            // Create new head
+            const head = {...snakeGame.snake[0]};
+            
+            switch(snakeGame.direction) {
+                case 'up': head.y -= snakeGame.gridSize; break;
+                case 'down': head.y += snakeGame.gridSize; break;
+                case 'left': head.x -= snakeGame.gridSize; break;
+                case 'right': head.x += snakeGame.gridSize; break;
+            }
+            
+            // Check wall collision
+            if(head.x < 0 || head.x >= snakeCanvas.width || 
+               head.y < 0 || head.y >= snakeCanvas.height) {
+                gameOver();
+                return;
+            }
+            
+            // Check self collision
+            for(let segment of snakeGame.snake) {
+                if(head.x === segment.x && head.y === segment.y) {
+                    gameOver();
+                    return;
+                }
+            }
+            
+            // Add new head
+            snakeGame.snake.unshift(head);
+            
+            // Check food collision
+            if(head.x === snakeGame.food.x && head.y === snakeGame.food.y) {
+                snakeGame.score += 10;
+                generateFood();
+                
+                // Increase speed every 50 points
+                if(snakeGame.score % 50 === 0 && snakeGame.speed > 50) {
+                    snakeGame.speed -= 10;
+                }
+            } else {
+                // Remove tail if no food eaten
+                snakeGame.snake.pop();
+            }
+            
+            drawSnake();
+        }
+        
+        // Game over
+        function gameOver() {
+            snakeGame.running = false;
+            saveSnakeHighScore();
+            
+            snakeCtx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+            snakeCtx.fillRect(0, 0, snakeCanvas.width, snakeCanvas.height);
+            
+            snakeCtx.fillStyle = '#ff1e1e';
+            snakeCtx.font = 'bold 36px Arial';
+            snakeCtx.textAlign = 'center';
+            snakeCtx.fillText('GAME OVER!', snakeCanvas.width/2, snakeCanvas.height/2 - 30);
+            
+            snakeCtx.fillStyle = '#fff';
+            snakeCtx.font = '24px Arial';
+            snakeCtx.fillText(`Score: ${snakeGame.score}`, snakeCanvas.width/2, snakeCanvas.height/2 + 20);
+            snakeCtx.fillText(`High Score: ${snakeGame.highScore}`, snakeCanvas.width/2, snakeCanvas.height/2 + 60);
+        }
+        
+        // Change direction
+        function snakeChangeDirection(newDirection) {
+            // Prevent 180 degree turns
+            if((newDirection === 'up' && snakeGame.direction !== 'down') ||
+               (newDirection === 'down' && snakeGame.direction !== 'up') ||
+               (newDirection === 'left' && snakeGame.direction !== 'right') ||
+               (newDirection === 'right' && snakeGame.direction !== 'left')) {
+                snakeGame.nextDirection = newDirection;
+            }
+        }
+        
+        // Start game
+        function startSnakeGame() {
+            if(!snakeGame.running) {
+                snakeGame.running = true;
+                snakeGameLoop = setInterval(moveSnake, snakeGame.speed);
+            }
+        }
+        
+        // Pause game
+        function pauseSnakeGame() {
+            if(snakeGame.running) {
+                snakeGame.running = false;
+                clearInterval(snakeGameLoop);
+                
+                snakeCtx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+                snakeCtx.fillRect(0, 0, snakeCanvas.width, snakeCanvas.height);
+                
+                snakeCtx.fillStyle = '#ffc107';
+                snakeCtx.font = 'bold 36px Arial';
+                snakeCtx.textAlign = 'center';
+                snakeCtx.fillText('PAUSED', snakeCanvas.width/2, snakeCanvas.height/2);
+            } else {
+                startSnakeGame();
+            }
+        }
+        
+        // Reset game
+        function resetSnakeGame() {
+            snakeGame.running = false;
+            clearInterval(snakeGameLoop);
+            
+            snakeGame = {
+                running: false,
+                score: 0,
+                highScore: snakeGame.highScore,
+                speed: 150,
+                direction: 'right',
+                nextDirection: 'right',
+                snake: [
+                    {x: 100, y: 200},
+                    {x: 90, y: 200},
+                    {x: 80, y: 200}
+                ],
+                food: {x: 0, y: 0},
+                gridSize: 10
+            };
+            
+            generateFood();
+            drawSnake();
+            
+            document.getElementById('snakeScore').textContent = '0';
+            document.getElementById('snakeLength').textContent = '3';
+            document.getElementById('snakeSpeed').textContent = '1x';
+        }
+        
+        // =============================
+        // RACING GAME
+        // =============================
+        const racingCanvas = document.getElementById('racingCanvas');
+        const racingCtx = racingCanvas.getContext('2d');
+        
+        let racingGame = {
+            running: false,
+            score: 0,
+            highScore: 0,
+            speed: 5,
+            carX: 300,
+            carWidth: 50,
+            carHeight: 100,
+            roadWidth: 400,
+            roadX: 100,
+            obstacles: [],
+            coins: [],
+            distance: 0,
+            boost: 100,
+            boostActive: false
+        };
+        
+        // Load high score
+        function loadRacingHighScore() {
+            const saved = localStorage.getItem('racingHighScore');
+            if(saved) {
+                racingGame.highScore = parseInt(saved);
+                document.getElementById('racingHighScore').textContent = racingGame.highScore;
+            }
+        }
+        
+        // Save high score
+        function saveRacingHighScore() {
+            if(racingGame.score > racingGame.highScore) {
+                racingGame.highScore = racingGame.score;
+                localStorage.setItem('racingHighScore', racingGame.highScore);
+                document.getElementById('racingHighScore').textContent = racingGame.highScore;
+            }
+        }
+        
+        // Draw racing game
+        function drawRacingGame() {
+            // Clear canvas
+            racingCtx.fillStyle = '#111';
+            racingCtx.fillRect(0, 0, racingCanvas.width, racingCanvas.height);
+            
+            // Draw road
+            racingCtx.fillStyle = '#333';
+            racingCtx.fillRect(racingGame.roadX, 0, racingGame.roadWidth, racingCanvas.height);
+            
+            // Draw road lines
+            racingCtx.strokeStyle = '#fff';
+            racingCtx.lineWidth = 3;
+            racingCtx.setLineDash([20, 20]);
+            
+            for(let y = 0; y < racingCanvas.height; y += 40) {
+                racingCtx.beginPath();
+                racingCtx.moveTo(racingCanvas.width/2, y);
+                racingCtx.lineTo(racingCanvas.width/2, y + 20);
+                racingCtx.stroke();
+            }
+            racingCtx.setLineDash([]);
+            
+            // Draw side barriers
+            racingCtx.fillStyle = '#666';
+            racingCtx.fillRect(racingGame.roadX - 20, 0, 20, racingCanvas.height);
+            racingCtx.fillRect(racingGame.roadX + racingGame.roadWidth, 0, 20, racingCanvas.height);
+            
+            // Draw obstacles
+            racingGame.obstacles.forEach(obstacle => {
+                racingCtx.fillStyle = '#ff1e1e';
+                racingCtx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+                
+                // Draw obstacle pattern
+                racingCtx.fillStyle = '#ff4444';
+                racingCtx.fillRect(obstacle.x + 5, obstacle.y + 5, obstacle.width - 10, obstacle.height - 10);
+            });
+            
+            // Draw coins
+            racingGame.coins.forEach(coin => {
+                racingCtx.fillStyle = '#ffc107';
+                racingCtx.beginPath();
+                racingCtx.arc(coin.x + 10, coin.y + 10, 8, 0, Math.PI * 2);
+                racingCtx.fill();
+                
+                racingCtx.fillStyle = '#ff9800';
+                racingCtx.beginPath();
+                racingCtx.arc(coin.x + 10, coin.y + 10, 5, 0, Math.PI * 2);
+                racingCtx.fill();
+            });
+            
+            // Draw car
+            racingCtx.fillStyle = '#2196F3';
+            racingCtx.fillRect(racingGame.carX, racingCanvas.height - 150, racingGame.carWidth, racingGame.carHeight);
+            
+            // Car details
+            racingCtx.fillStyle = '#1976D2';
+            racingCtx.fillRect(racingGame.carX + 5, racingCanvas.height - 145, racingGame.carWidth - 10, 20);
+            racingCtx.fillRect(racingGame.carX + 5, racingCanvas.height - 80, racingGame.carWidth - 10, 20);
+            
+            // Wheels
+            racingCtx.fillStyle = '#000';
+            racingCtx.fillRect(racingGame.carX - 5, racingCanvas.height - 150, 5, 30);
+            racingCtx.fillRect(racingGame.carX + racingGame.carWidth, racingCanvas.height - 150, 5, 30);
+            racingCtx.fillRect(racingGame.carX - 5, racingCanvas.height - 70, 5, 30);
+            racingCtx.fillRect(racingGame.carX + racingGame.carWidth, racingCanvas.height - 70, 5, 30);
+            
+            // Boost meter
+            racingCtx.fillStyle = '#333';
+            racingCtx.fillRect(20, 20, 200, 20);
+            racingCtx.fillStyle = racingGame.boost > 50 ? '#4CAF50' : (racingGame.boost > 20 ? '#ffc107' : '#ff1e1e');
+            racingCtx.fillRect(20, 20, racingGame.boost * 2, 20);
+            
+            racingCtx.fillStyle = '#fff';
+            racingCtx.font = '14px Arial';
+            racingCtx.fillText('BOOST', 20, 15);
+            racingCtx.fillText(`${racingGame.boost}%`, 100, 35);
+            
+            // Update UI
+            document.getElementById('racingScore').textContent = racingGame.score;
+            document.getElementById('racingSpeed').textContent = Math.round(racingGame.speed * 10);
+            document.getElementById('racingDistance').textContent = Math.round(racingGame.distance);
+        }
+        
+        // Move car
+        function racingMove(direction) {
+            if(!racingGame.running) return;
+            
+            const moveAmount = 15;
+            
+            if(direction === 'left' && racingGame.carX > racingGame.roadX + 10) {
+                racingGame.carX -= moveAmount;
+            } else if(direction === 'right' && racingGame.carX + racingGame.carWidth < racingGame.roadX + racingGame.roadWidth - 10) {
+                racingGame.carX += moveAmount;
+            }
+            
+            drawRacingGame();
+        }
+        
+        // Boost
+        function racingBoost() {
+            if(!racingGame.running || racingGame.boost < 10) return;
+            
+            racingGame.boostActive = true;
+            racingGame.speed += 3;
+            racingGame.boost -= 10;
+            
+            setTimeout(() => {
+                racingGame.boostActive = false;
+                racingGame.speed -= 3;
+            }, 2000);
+        }
+        
+        // Generate obstacles
+        function generateObstacle() {
+            const obstacle = {
+                x: racingGame.roadX + Math.random() * (racingGame.roadWidth - 40),
+                y: -50,
+                width: 30 + Math.random() * 30,
+                height: 30 + Math.random() * 30,
+                speed: racingGame.speed
+            };
+            
+            racingGame.obstacles.push(obstacle);
+        }
+        
+        // Generate coins
+        function generateCoin() {
+            const coin = {
+                x: racingGame.roadX + Math.random() * (racingGame.roadWidth - 20),
+                y: -20,
+                width: 20,
+                height: 20
+            };
+            
+            racingGame.coins.push(coin);
+        }
+        
+        // Game loop
+        function racingGameLoop() {
+            if(!racingGame.running) return;
+            
+            // Move obstacles
+            racingGame.obstacles = racingGame.obstacles.filter(obstacle => {
+                obstacle.y += obstacle.speed;
+                
+                // Check collision
+                if(obstacle.y + obstacle.height > racingCanvas.height - 150 &&
+                   obstacle.y < racingCanvas.height - 50 &&
+                   obstacle.x + obstacle.width > racingGame.carX &&
+                   obstacle.x < racingGame.carX + racingGame.carWidth) {
+                    // Collision detected
+                    racingGame.speed = Math.max(1, racingGame.speed - 2);
+                    racingGame.score = Math.max(0, racingGame.score - 10);
+                    return false;
+                }
+                
+                return obstacle.y < racingCanvas.height;
+            });
+            
+            // Move coins
+            racingGame.coins = racingGame.coins.filter(coin => {
+                coin.y += racingGame.speed;
+                
+                // Check collection
+                if(coin.y + coin.height > racingCanvas.height - 150 &&
+                   coin.y < racingCanvas.height - 50 &&
+                   coin.x + coin.width > racingGame.carX &&
+                   coin.x < racingGame.carX + racingGame.carWidth) {
+                    racingGame.score += 20;
+                    return false;
+                }
+                
+                return coin.y < racingCanvas.height;
+            });
+            
+            // Regenerate boost
+            if(racingGame.boost < 100 && !racingGame.boostActive) {
+                racingGame.boost += 0.5;
+            }
+            
+            // Increase distance
+            racingGame.distance += racingGame.speed / 10;
+            
+            // Generate new obstacles occasionally
+            if(Math.random() < 0.02) {
+                generateObstacle();
+            }
+            
+            // Generate new coins occasionally
+            if(Math.random() < 0.01) {
+                generateCoin();
+            }
+            
+            // Increase speed over time
+            if(Math.random() < 0.005) {
+                racingGame.speed += 0.1;
+            }
+            
+            drawRacingGame();
+        }
+        
+        // Start racing game
+        function startRacingGame() {
+            if(!racingGame.running) {
+                racingGame.running = true;
+                racingInterval = setInterval(racingGameLoop, 50);
+            }
+        }
+        
+        // Pause racing game
+        function pauseRacingGame() {
+            if(racingGame.running) {
+                racingGame.running = false;
+                clearInterval(racingInterval);
+                
+                racingCtx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+                racingCtx.fillRect(0, 0, racingCanvas.width, racingCanvas.height);
+                
+                racingCtx.fillStyle = '#ffc107';
+                racingCtx.font = 'bold 36px Arial';
+                racingCtx.textAlign = 'center';
+                racingCtx.fillText('PAUSED', racingCanvas.width/2, racingCanvas.height/2);
+            } else {
+                startRacingGame();
+            }
+        }
+        
+        // Reset racing game
+        function resetRacingGame() {
+            racingGame.running = false;
+            clearInterval(racingInterval);
+            
+            racingGame = {
+                running: false,
+                score: 0,
+                highScore: racingGame.highScore,
+                speed: 5,
+                carX: 300,
+                carWidth: 50,
+                carHeight: 100,
+                roadWidth: 400,
+                roadX: 100,
+                obstacles: [],
+                coins: [],
+                distance: 0,
+                boost: 100,
+                boostActive: false
+            };
+            
+            drawRacingGame();
+            
+            document.getElementById('racingScore').textContent = '0';
+            document.getElementById('racingSpeed').textContent = '0';
+            document.getElementById('racingDistance').textContent = '0';
+        }
+        
+        // =============================
+        // GAME MANAGEMENT
+        // =============================
+        function switchGame(game) {
+            // Update tabs
+            document.querySelectorAll('.game-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            if(game === 'snake') {
+                document.querySelectorAll('.game-tab')[0].classList.add('active');
+                document.getElementById('snakeGame').classList.add('active');
+                document.getElementById('racingGame').classList.remove('active');
+            } else {
+                document.querySelectorAll('.game-tab')[1].classList.add('active');
+                document.getElementById('snakeGame').classList.remove('active');
+                document.getElementById('racingGame').classList.add('active');
+            }
+        }
+        
+        // Keyboard controls
+        document.addEventListener('keydown', (e) => {
+            // Snake controls
+            if(document.getElementById('snakeGame').classList.contains('active')) {
+                if(e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') snakeChangeDirection('up');
+                if(e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') snakeChangeDirection('down');
+                if(e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') snakeChangeDirection('left');
+                if(e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') snakeChangeDirection('right');
+                if(e.key === ' ') startSnakeGame();
+                if(e.key === 'p' || e.key === 'P') pauseSnakeGame();
+                if(e.key === 'r' || e.key === 'R') resetSnakeGame();
+            }
+            
+            // Racing controls
+            if(document.getElementById('racingGame').classList.contains('active')) {
+                if(e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') racingMove('left');
+                if(e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') racingMove('right');
+                if(e.key === ' ') racingBoost();
+                if(e.key === 'p' || e.key === 'P') pauseRacingGame();
+                if(e.key === 'r' || e.key === 'R') resetRacingGame();
+            }
+        });
+        
+        // Initialize games
+        window.onload = function() {
+            // Initialize snake
+            loadSnakeHighScore();
+            generateFood();
+            drawSnake();
+            
+            // Initialize racing
+            loadRacingHighScore();
+            drawRacingGame();
+            
+            // Generate initial obstacles
+            for(let i = 0; i < 5; i++) {
+                generateObstacle();
+                generateCoin();
+            }
+        };
+    </script>
+</body>
+</html>

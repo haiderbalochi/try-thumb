@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Thumbnail Gallery — Thumb Pro</title>
+
+<link rel="icon" type="image/png" href="favicon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Font -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+body{background:#0a0a0a;color:#fff;overflow-x:hidden;scroll-behavior:smooth}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar{width:10px}
+::-webkit-scrollbar-track{background:#111}
+::-webkit-scrollbar-thumb{background:#ff1e1e;border-radius:5px}
+::-webkit-scrollbar-thumb:hover{background:#ff4444}
+
+/* Header */
+header{
+  position:fixed;
+  top:0;
+  width:100%;
+  padding:20px 5%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  z-index:100;
+  background:rgba(10,10,10,0.95);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(255,30,30,0.2);
+}
+.logo{
+  color:#ff1e1e;
+  font-size:1.8rem;
+  font-weight:800;
+  text-decoration:none;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.logo i{font-size:1.5rem}
+nav{
+  display:flex;
+  gap:25px;
+  align-items:center;
+}
+nav a{
+  color:#eee;
+  text-decoration:none;
+  font-weight:500;
+  transition:color 0.3s;
+  position:relative;
+  font-size:15px;
+}
+nav a:hover{color:#ff1e1e}
+nav a::after{
+  content:'';
+  position:absolute;
+  bottom:-5px;
+  left:0;
+  width:0;
+  height:2px;
+  background:#ff1e1e;
+  transition:width 0.3s;
+}
+nav a:hover::after{width:100%}
+.btn{
+  display:inline-block;
+  padding:10px 25px;
+  background:#ff1e1e;
+  color:#000;
+  font-weight:600;
+  text-decoration:none;
+  border-radius:30px;
+  transition:all 0.3s;
+}
+.btn:hover{
+  background:#fff;
+  transform:translateY(-3px);
+  box-shadow:0 10px 20px rgba(255,30,30,0.3);
+}
+.menu-toggle{
+  display:none;
+  font-size:1.5rem;
+  cursor:pointer;
+  color:#fff;
+}
+
+/* Hero */
+.hero{
+  height:60vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  padding:0 5%;
+  position:relative;
+  margin-top:70px;
+  background:linear-gradient(135deg, rgba(255,30,30,0.1) 0%, rgba(10,10,10,1) 100%);
+}
+.hero h1{
+  color:#fff;
+  font-size:3.5rem;
+  font-weight:800;
+  margin-bottom:15px;
+}
+.hero h1 span{
+  color:#ff1e1e;
+  display:block;
+}
+.hero p{
+  color:#aaa;
+  font-size:1.1rem;
+  max-width:700px;
+  margin:0 auto 30px;
+  line-height:1.6;
+}
+.hero-btns{
+  display:flex;
+  gap:15px;
+  flex-wrap:wrap;
+  justify-content:center;
+}
+
+/* Gallery Controls */
+.gallery-controls{
+  padding:30px 5%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:20px;
+  background:rgba(20,20,20,0.7);
+  border-bottom:1px solid rgba(255,30,30,0.1);
+}
+.gallery-info{
+  display:flex;
+  align-items:center;
+  gap:15px;
+}
+.gallery-info i{
+  color:#ff1e1e;
+  font-size:1.2rem;
+}
+.search-box{
+  display:flex;
+  align-items:center;
+  background:rgba(255,255,255,0.05);
+  border-radius:30px;
+  padding:8px 20px;
+  border:1px solid rgba(255,30,30,0.2);
+}
+.search-box input{
+  background:transparent;
+  border:none;
+  color:#fff;
+  padding:8px;
+  width:250px;
+  outline:none;
+  font-size:14px;
+}
+.search-box i{
+  color:#ff1e1e;
+}
+.filter-btns{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.filter-btn{
+  padding:8px 20px;
+  background:rgba(255,30,30,0.1);
+  border:1px solid rgba(255,30,30,0.2);
+  color:#ff6666;
+  border-radius:30px;
+  cursor:pointer;
+  transition:all 0.3s;
+  font-size:14px;
+}
+.filter-btn:hover,.filter-btn.active{
+  background:#ff1e1e;
+  color:#000;
+  border-color:#ff1e1e;
+}
+
+/* Thumbnail Gallery */
+.gallery{
+  padding:50px 5%;
+}
+.gallery-container{
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(320px, 1fr));
+  gap:30px;
+}
+.thumbnail-card{
+  background:rgba(20,20,20,0.9);
+  border-radius:15px;
+  overflow:hidden;
+  box-shadow:0 10px 25px rgba(0,0,0,0.5);
+  transition:all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  position:relative;
+  border:1px solid rgba(255,30,30,0.1);
+  cursor:pointer;
+}
+.thumbnail-card:hover{
+  transform:translateY(-10px) scale(1.02);
+  box-shadow:0 20px 40px rgba(255,30,30,0.2);
+  border-color:rgba(255,30,30,0.3);
+}
+.thumbnail-img{
+  width:100%;
+  height:220px;
+  object-fit:cover;
+  transition:transform 0.5s ease;
+}
+.thumbnail-card:hover .thumbnail-img{
+  transform:scale(1.05);
+}
+.thumbnail-info{
+  padding:20px;
+}
+.thumbnail-title{
+  color:#fff;
+  font-size:1.2rem;
+  font-weight:600;
+  margin-bottom:10px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.thumbnail-title i{
+  color:#ff1e1e;
+  font-size:0.9rem;
+}
+.thumbnail-tags{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:15px;
+}
+.thumbnail-tag{
+  background:rgba(255,30,30,0.1);
+  color:#ff6666;
+  padding:5px 12px;
+  border-radius:20px;
+  font-size:0.8rem;
+  font-weight:500;
+}
+.thumbnail-overlay{
+  position:absolute;
+  inset:0;
+  background:rgba(255,30,30,0.05);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  opacity:0;
+  transition:opacity 0.3s;
+}
+.thumbnail-card:hover .thumbnail-overlay{
+  opacity:1;
+}
+.view-btn{
+  width:50px;
+  height:50px;
+  background:rgba(255,30,30,0.9);
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:white;
+  text-decoration:none;
+  transform:scale(0.8);
+  transition:transform 0.3s;
+}
+.thumbnail-card:hover .view-btn{
+  transform:scale(1);
+}
+
+/* Image Overlay Modal */
+.image-modal{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.95);
+  z-index:1000;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+.modal-content{
+  position:relative;
+  max-width:90%;
+  max-height:90%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+.modal-img{
+  max-width:100%;
+  max-height:80vh;
+  border-radius:10px;
+  box-shadow:0 0 50px rgba(255,30,30,0.3);
+}
+.modal-info{
+  margin-top:20px;
+  text-align:center;
+  color:#fff;
+}
+.close-modal{
+  position:absolute;
+  top:-40px;
+  right:0;
+  font-size:30px;
+  color:#fff;
+  cursor:pointer;
+  background:rgba(255,30,30,0.7);
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:all 0.3s;
+}
+.close-modal:hover{
+  background:#ff1e1e;
+  transform:rotate(90deg);
+}
+.modal-nav{
+  position:absolute;
+  top:50%;
+  width:100%;
+  display:flex;
+  justify-content:space-between;
+  padding:0 20px;
+  transform:translateY(-50%);
+}
+.nav-btn{
+  background:rgba(255,30,30,0.7);
+  color:#fff;
+  border:none;
+  width:50px;
+  height:50px;
+  border-radius:50%;
+  font-size:20px;
+  cursor:pointer;
+  transition:all 0.3s;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.nav-btn:hover{
+  background:#ff1e1e;
+  transform:scale(1.1);
+}
+
+/* Categories */
+.categories{
+  padding:40px 5%;
+  background:rgba(10,10,10,0.9);
+}
+.category-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(200px, 1fr));
+  gap:20px;
+  margin-top:30px;
+}
+.category-card{
+  background:rgba(20,20,20,0.9);
+  border-radius:12px;
+  padding:25px 20px;
+  text-align:center;
+  transition:all 0.3s;
+  border:1px solid rgba(255,30,30,0.1);
+  cursor:pointer;
+  text-decoration:none;
+  color:#fff;
+}
+.category-card:hover{
+  transform:translateY(-8px);
+  border-color:#ff1e1e;
+  background:rgba(255,30,30,0.1);
+}
+.category-icon{
+  width:60px;
+  height:60px;
+  background:rgba(255,30,30,0.1);
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin:0 auto 15px;
+  font-size:1.5rem;
+  color:#ff1e1e;
+}
+.category-card h3{
+  font-size:1.2rem;
+  margin-bottom:10px;
+}
+.category-card p{
+  color:#aaa;
+  font-size:0.9rem;
+}
+
+/* CTA Section */
+.cta-section{
+  text-align:center;
+  padding:80px 5%;
+  background:linear-gradient(135deg, rgba(255,30,30,0.1) 0%, rgba(10,10,10,1) 100%);
+  border-radius:20px;
+  margin:50px 5%;
+  border:1px solid rgba(255,30,30,0.2);
+}
+.cta-section h2{
+  color:#fff;
+  font-size:2.5rem;
+  margin-bottom:20px;
+}
+.cta-section p{
+  color:#aaa;
+  max-width:700px;
+  margin:0 auto 40px;
+  font-size:1.1rem;
+  line-height:1.6;
+}
+
+/* Footer */
+footer{
+  background:#000;
+  padding:60px 5% 30px;
+  border-top:1px solid rgba(255,30,30,0.2);
+}
+.footer-content{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(250px, 1fr));
+  gap:40px;
+  margin-bottom:40px;
+}
+.footer-logo{
+  color:#ff1e1e;
+  font-size:2rem;
+  font-weight:800;
+  margin-bottom:20px;
+}
+.footer-about p{
+  color:#aaa;
+  line-height:1.6;
+  margin-bottom:20px;
+}
+.social-links{
+  display:flex;
+  gap:15px;
+}
+.social-links a{
+  width:40px;
+  height:40px;
+  background:rgba(255,30,30,0.1);
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#ff1e1e;
+  text-decoration:none;
+  transition:all 0.3s;
+}
+.social-links a:hover{
+  background:#ff1e1e;
+  color:#000;
+  transform:translateY(-5px);
+}
+.footer-links h3, .footer-contact h3{
+  color:#fff;
+  font-size:1.3rem;
+  margin-bottom:25px;
+  position:relative;
+  padding-bottom:10px;
+}
+.footer-links h3::after, .footer-contact h3::after{
+  content:'';
+  position:absolute;
+  bottom:0;
+  left:0;
+  width:40px;
+  height:3px;
+  background:#ff1e1e;
+}
+.footer-links ul{
+  list-style:none;
+}
+.footer-links li{
+  margin-bottom:12px;
+}
+.footer-links a{
+  color:#aaa;
+  text-decoration:none;
+  transition:color 0.3s;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.footer-links a:hover{
+  color:#ff1e1e;
+}
+.footer-links i{
+  font-size:0.8rem;
+}
+.footer-contact p{
+  color:#aaa;
+  margin-bottom:15px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.copyright{
+  text-align:center;
+  padding-top:30px;
+  border-top:1px solid rgba(255,255,255,0.05);
+  color:#777;
+  font-size:0.9rem;
+}
+
+/* Responsive */
+@media(max-width:992px){
+  .hero h1{font-size:2.8rem}
+  .gallery-container{grid-template-columns:repeat(auto-fill, minmax(280px, 1fr))}
+}
+
+@media(max-width:768px){
+  header{padding:15px 5%}
+  nav{
+    position:fixed;
+    top:70px;
+    right:-100%;
+    background:rgba(10,10,10,0.95);
+    width:80%;
+    height:calc(100vh - 70px);
+    flex-direction:column;
+    align-items:center;
+    padding-top:40px;
+    transition:right 0.3s;
+    backdrop-filter:blur(10px);
+  }
+  nav.active{right:0}
+  nav a{
+    margin:0 0 25px 0;
+    font-size:1.2rem;
+  }
+  .menu-toggle{
+    display:block;
+  }
+  .hero{height:50vh;margin-top:60px}
+  .hero h1{font-size:2.2rem}
+  .hero p{font-size:1rem}
+  .gallery-controls{flex-direction:column;align-items:flex-start}
+  .search-box input{width:200px}
+  .category-grid{grid-template-columns:repeat(auto-fill, minmax(150px, 1fr))}
+  .cta-section h2{font-size:2rem}
+}
+
+@media(max-width:576px){
+  .hero h1{font-size:1.8rem}
+  .gallery-container{grid-template-columns:1fr}
+  .hero-btns{flex-direction:column;width:100%}
+  .hero-btns .btn{width:100%;text-align:center}
+  .cta-section{padding:50px 20px;margin:30px 0}
+  .cta-section h2{font-size:1.8rem}
+}
+</style>
+</head>
+
+<body>
+
+<!-- Header -->
+<header>
+  <a href="index.html" class="logo">
+    <i class="fas fa-play-circle"></i>THUMB PRO
+  </a>
+  <div class="menu-toggle" id="menuToggle">
+    <i class="fas fa-bars"></i>
+  </div>
+  <nav id="mainNav">
+    <a href="index.html"><i class="fas fa-home"></i> Home</a>
+    <a href="thumbnails.html" style="color:#ff1e1e"><i class="fas fa-images"></i> Thumbnails</a>
+    <a href="edit.html"><i class="fas fa-video"></i> Video Editing</a>
+    <a href="order.html"><i class="fas fa-shopping-cart"></i> Order Now</a>
+    <a href="pricing.html"><i class="fas fa-tag"></i> Pricing</a>
+    <a href="support.html"><i class="fas fa-headset"></i> Support</a>
+    <a href="games.html"><i class="fas fa-gamepad"></i> Games</a>
+  </nav>
+</header>
+
+<!-- Hero -->
+<section class="hero">
+  <h1>Thumbnail <span>Gallery</span></h1>
+  <p>Explore our collection of professionally designed thumbnails. Click on any thumbnail to view it in full size.</p>
+  <div class="hero-btns">
+    <a href="order.html" class="btn"><i class="fas fa-shopping-cart"></i> Order Custom Thumbnail</a>
+    <a href="index.html" class="btn" style="background:transparent; color:#ff1e1e; border:2px solid #ff1e1e"><i class="fas fa-arrow-left"></i> Back to Home</a>
+  </div>
+</section>
+
+<!-- Gallery Controls -->
+<div class="gallery-controls">
+  <div class="gallery-info">
+    <i class="fas fa-images"></i>
+    <div>
+      <h3 style="color:#fff">Thumbnail Collection</h3>
+      <p style="color:#aaa;font-size:14px">Showing 11 professional thumbnail designs</p>
+    </div>
+  </div>
+  
+  <div class="search-box">
+    <input type="text" placeholder="Search thumbnails..." id="searchInput">
+    <i class="fas fa-search"></i>
+  </div>
+  
+  <div class="filter-btns">
+    <button class="filter-btn active" onclick="filterThumbnails('all')">All</button>
+    <button class="filter-btn" onclick="filterThumbnails('gaming')">Gaming</button>
+    <button class="filter-btn" onclick="filterThumbnails('creative')">Creative</button>
+    <button class="filter-btn" onclick="filterThumbnails('lifestyle')">Lifestyle</button>
+    <button class="filter-btn" onclick="filterThumbnails('education')">Education</button>
+  </div>
+</div>
+
+<!-- Thumbnail Gallery -->
+<section class="gallery">
+  <div class="gallery-container" id="galleryContainer">
+    <!-- Thumbnails will be loaded here by JavaScript -->
+  </div>
+</section>
+
+<!-- Categories -->
+<section class="categories">
+  <div style="text-align:center;margin-bottom:40px">
+    <h2 style="color:#fff;font-size:2.2rem;margin-bottom:15px">Thumbnail Categories</h2>
+    <p style="color:#aaa;max-width:700px;margin:0 auto">We create thumbnails for various niches and styles</p>
+  </div>
+  
+  <div class="category-grid">
+    <a href="#" class="category-card" onclick="filterThumbnails('gaming')">
+      <div class="category-icon">
+        <i class="fas fa-gamepad"></i>
+      </div>
+      <h3>Gaming</h3>
+      <p>Action-packed thumbnails for gaming content</p>
+    </a>
+    
+    <a href="#" class="category-card" onclick="filterThumbnails('creative')">
+      <div class="category-icon">
+        <i class="fas fa-paint-brush"></i>
+      </div>
+      <h3>Creative</h3>
+      <p>Artistic and eye-catching designs</p>
+    </a>
+    
+    <a href="#" class="category-card" onclick="filterThumbnails('lifestyle')">
+      <div class="category-icon">
+        <i class="fas fa-heart"></i>
+      </div>
+      <h3>Lifestyle</h3>
+      <p>Relatable thumbnails for daily life content</p>
+    </a>
+    
+    <a href="#" class="category-card" onclick="filterThumbnails('education')">
+      <div class="category-icon">
+        <i class="fas fa-graduation-cap"></i>
+      </div>
+      <h3>Education</h3>
+      <p>Informative and clean designs for tutorials</p>
+    </a>
+    
+    <a href="#" class="category-card" onclick="filterThumbnails('music')">
+      <div class="category-icon">
+        <i class="fas fa-music"></i>
+      </div>
+      <h3>Music</h3>
+      <p>Rhythmic and engaging music thumbnails</p>
+    </a>
+    
+    <a href="#" class="category-card" onclick="filterThumbnails('minimal')">
+      <div class="category-icon">
+        <i class="fas fa-minus"></i>
+      </div>
+      <h3>Minimal</h3>
+      <p>Clean and simple yet effective designs</p>
+    </a>
+  </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+  <h2>Need a Custom Thumbnail?</h2>
+  <p>Get a professionally designed thumbnail that matches your content style and increases your click-through rate. Our designers will work with you to create the perfect thumbnail for your video.</p>
+  <a href="order.html" class="btn" style="padding:16px 50px;font-size:1.2rem">
+    <i class="fas fa-bolt"></i> Order Custom Thumbnail
+  </a>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-content">
+    <div class="footer-about">
+      <div class="footer-logo">THUMB PRO</div>
+      <p>Professional thumbnail design and video editing services for content creators worldwide. We help you grow your channel with eye-catching designs.</p>
+      <div class="social-links">
+        <a href="#"><i class="fab fa-youtube"></i></a>
+        <a href="#"><i class="fab fa-instagram"></i></a>
+        <a href="#"><i class="fab fa-twitter"></i></a>
+        <a href="https://discord.gg/ePSsf6gH25" target="_blank"><i class="fab fa-discord"></i></a>
+      </div>
+    </div>
+    
+    <div class="footer-links">
+      <h3>Quick Links</h3>
+      <ul>
+        <li><a href="index.html"><i class="fas fa-chevron-right"></i> Home</a></li>
+        <li><a href="thumbnails.html"><i class="fas fa-chevron-right"></i> Thumbnails</a></li>
+        <li><a href="edit.html"><i class="fas fa-chevron-right"></i> Video Editing</a></li>
+        <li><a href="order.html"><i class="fas fa-chevron-right"></i> Order Now</a></li>
+      </ul>
+    </div>
+    
+    <div class="footer-contact">
+      <h3>Contact Us</h3>
+      <p><i class="fas fa-envelope"></i> thumbpro0@gmail.com</p>
+      <p><i class="fab fa-discord"></i> <a href="https://discord.gg/ePSsf6gH25" target="_blank" style="color:#ff1e1e">Join Discord</a></p>
+      <p><i class="fas fa-globe"></i> Worldwide Service</p>
+    </div>
+  </div>
+  
+  <div class="copyright">
+    © 2024 Thumb Pro — Professional Thumbnail Design. All rights reserved.
+  </div>
+</footer>
+
+<!-- Image Modal -->
+<div class="image-modal" id="imageModal">
+  <div class="modal-content">
+    <div class="close-modal" onclick="closeModal()">×</div>
+    <img class="modal-img" id="modalImg">
+    <div class="modal-info" id="modalInfo"></div>
+    <div class="modal-nav">
+      <button class="nav-btn" onclick="prevImage()"><i class="fas fa-chevron-left"></i></button>
+      <button class="nav-btn" onclick="nextImage()"><i class="fas fa-chevron-right"></i></button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Thumbnail Data - Using the same thumbnails from index.html
+const thumbnails = [
+  {
+    id: 1,
+    title: "Minecraft Gaming Thumbnail",
+    image: "https://ik.imagekit.io/pzk8y6nia/GHAST.jpg",
+    category: "gaming",
+    tags: ["Gaming", "Minecraft", "Action"],
+    description: "Action-packed Minecraft gaming thumbnail featuring Ghast character"
+  },
+  {
+    id: 2,
+    title: "Educational Gurukul Thumbnail",
+    image: "https://ik.imagekit.io/pzk8y6nia/GURUKUL.jpg",
+    category: "education",
+    tags: ["Education", "Tutorial", "Learning"],
+    description: "Clean educational thumbnail for tutorial content"
+  },
+  {
+    id: 3,
+    title: "Music Mic Thumbnail",
+    image: "https://ik.imagekit.io/pzk8y6nia/MIC.jpg",
+    category: "music",
+    tags: ["Music", "Mic", "Audio"],
+    description: "Engaging music thumbnail with microphone focus"
+  },
+  {
+    id: 4,
+    title: "MLG Gaming Thumbnail",
+    image: "https://ik.imagekit.io/pzk8y6nia/MLG.jpg",
+    category: "gaming",
+    tags: ["Gaming", "MLG", "Esports"],
+    description: "Professional MLG gaming thumbnail for esports content"
+  },
+  {
+    id: 5,
+    title: "Creative Sample 1",
+    image: "https://ik.imagekit.io/0yhsoeyir/sample.jpg",
+    category: "creative",
+    tags: ["Creative", "Art", "Design"],
+    description: "Artistic and creative thumbnail design"
+  },
+  {
+    id: 6,
+    title: "Lifestyle Rest Thumbnail",
+    image: "https://ik.imagekit.io/pzk8y6nia/REST.jpg",
+    category: "lifestyle",
+    tags: ["Lifestyle", "Relax", "Wellness"],
+    description: "Relatable lifestyle thumbnail for wellness content"
+  },
+  {
+    id: 7,
+    title: "Creative Sample 3",
+    image: "https://ik.imagekit.io/0yhsoeyir/sample3.jpg",
+    category: "creative",
+    tags: ["Creative", "Abstract", "Colorful"],
+    description: "Colorful and abstract creative design"
+  },
+  {
+    id: 8,
+    title: "Gaming Sample 2",
+    image: "https://ik.imagekit.io/0yhsoeyir/sample2.png",
+    category: "gaming",
+    tags: ["Gaming", "Anime", "Action"],
+    description: "Anime-style gaming thumbnail"
+  },
+  {
+    id: 9,
+    title: "Minimal Sample 1",
+    image: "https://ik.imagekit.io/0yhsoeyir/sample1.png",
+    category: "minimal",
+    tags: ["Minimal", "Clean", "Simple"],
+    description: "Clean and minimal thumbnail design"
+  },
+  {
+    id: 10,
+    title: "Colorful Sample 4",
+    image: "https://ik.imagekit.io/0yhsoeyir/sample4.png",
+    category: "creative",
+    tags: ["Colorful", "Vibrant", "Art"],
+    description: "Vibrant and colorful artistic thumbnail"
+  },
+  {
+    id: 11,
+    title: "Dark Theme Thumbnail",
+    image: "https://ik.imagekit.io/0yhsoeyir/sample4.jpg",
+    category: "creative",
+    tags: ["Dark", "Moody", "Artistic"],
+    description: "Dark theme artistic thumbnail design"
+  }
+];
+
+let currentImageIndex = 0;
+let filteredThumbnails = [...thumbnails];
+
+// Initialize the gallery
+document.addEventListener('DOMContentLoaded', () => {
+  renderGallery();
+  initMobileMenu();
+  initSearch();
+});
+
+// Mobile Menu Toggle
+function initMobileMenu() {
+  const menuToggle = document.getElementById('menuToggle');
+  const mainNav = document.getElementById('mainNav');
+
+  menuToggle.addEventListener('click', () => {
+    mainNav.classList.toggle('active');
+    menuToggle.innerHTML = mainNav.classList.contains('active') 
+      ? '<i class="fas fa-times"></i>' 
+      : '<i class="fas fa-bars"></i>';
+  });
+
+  // Close menu when clicking a link
+  document.querySelectorAll('nav a').forEach(link => {
+    link.addEventListener('click', () => {
+      mainNav.classList.remove('active');
+      menuToggle.innerHTML = '<i class="fas fa-bars"></i>';
+    });
+  });
+}
+
+// Render Gallery
+function renderGallery() {
+  const container = document.getElementById('galleryContainer');
+  container.innerHTML = '';
+  
+  filteredThumbnails.forEach((thumb, index) => {
+    const card = document.createElement('div');
+    card.className = 'thumbnail-card';
+    card.setAttribute('data-category', thumb.category);
+    
+    card.innerHTML = `
+      <img src="${thumb.image}" alt="${thumb.title}" class="thumbnail-img" onclick="openModal(${index})">
+      <div class="thumbnail-overlay">
+        <a href="#" class="view-btn" onclick="openModal(${index}); return false;">
+          <i class="fas fa-expand"></i>
+        </a>
+      </div>
+      <div class="thumbnail-info">
+        <div class="thumbnail-title">
+          <span>${thumb.title}</span>
+          <i class="fas fa-heart"></i>
+        </div>
+        <div class="thumbnail-tags">
+          ${thumb.tags.map(tag => `<span class="thumbnail-tag">${tag}</span>`).join('')}
+        </div>
+      </div>
+    `;
+    
+    container.appendChild(card);
+  });
+}
+
+// Filter Thumbnails
+function filterThumbnails(category) {
+  // Update active filter button
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.classList.remove('active');
+  });
+  event.target.classList.add('active');
+  
+  if (category === 'all') {
+    filteredThumbnails = [...thumbnails];
+  } else {
+    filteredThumbnails = thumbnails.filter(thumb => thumb.category === category);
+  }
+  
+  renderGallery();
+}
+
+// Search Functionality
+function initSearch() {
+  const searchInput = document.getElementById('searchInput');
+  
+  searchInput.addEventListener('input', (e) => {
+    const searchTerm = e.target.value.toLowerCase();
+    
+    if (searchTerm === '') {
+      filteredThumbnails = [...thumbnails];
+    } else {
+      filteredThumbnails = thumbnails.filter(thumb => 
+        thumb.title.toLowerCase().includes(searchTerm) ||
+        thumb.description.toLowerCase().includes(searchTerm) ||
+        thumb.tags.some(tag => tag.toLowerCase().includes(searchTerm))
+      );
+    }
+    
+    renderGallery();
+  });
+}
+
+// Modal Functions
+function openModal(index) {
+  currentImageIndex = index;
+  const modal = document.getElementById('imageModal');
+  const modalImg = document.getElementById('modalImg');
+  const modalInfo = document.getElementById('modalInfo');
+  
+  modalImg.src = filteredThumbnails[index].image;
+  modalInfo.innerHTML = `
+    <h3 style="color:#fff;margin-bottom:10px">${filteredThumbnails[index].title}</h3>
+    <p style="color:#aaa">${filteredThumbnails[index].description}</p>
+    <div style="margin-top:15px">
+      ${filteredThumbnails[index].tags.map(tag => `<span style="background:rgba(255,30,30,0.2);color:#ff6666;padding:5px 12px;border-radius:15px;margin-right:8px;font-size:12px">${tag}</span>`).join('')}
+    </div>
+  `;
+  
+  modal.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('imageModal').style.display = 'none';
+  document.body.style.overflow = 'auto';
+}
+
+function prevImage() {
+  currentImageIndex = (currentImageIndex - 1 + filteredThumbnails.length) % filteredThumbnails.length;
+  openModal(currentImageIndex);
+}
+
+function nextImage() {
+  currentImageIndex = (currentImageIndex + 1) % filteredThumbnails.length;
+  openModal(currentImageIndex);
+}
+
+// Close modal with ESC key
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeModal();
+  }
+});
+
+// Close modal when clicking outside
+document.getElementById('imageModal').addEventListener('click', (e) => {
+  if (e.target === document.getElementById('imageModal')) {
+    closeModal();
+  }
+});
+</script>
+
+</body>
+</html>

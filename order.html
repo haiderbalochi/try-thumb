@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order - Thumb Pro</title>
+
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    * {margin:0; padding:0; box-sizing:border-box; font-family:'Poppins', sans-serif;}
+    body, html {height:100%; overflow-x:hidden; scroll-behavior:smooth;}
+
+    body{
+      background: linear-gradient(-45deg, #000000, #333333, #000000, #666666);
+      background-size:400% 400%;
+      animation:gradientBG 15s ease infinite;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      color:#fff;
+      padding:20px;
+    }
+
+    @keyframes gradientBG{
+      0%{background-position:0% 50%}
+      50%{background-position:100% 50%}
+      100%{background-position:0% 50%}
+    }
+
+    /* Header jaisa thumb.html mein */
+    .top-header {
+      width:100%;
+      max-width:1200px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:15px 0;
+      margin-bottom:30px;
+      border-bottom:1px solid rgba(255,255,255,0.1);
+    }
+
+    .logo{
+      color:#ff1e1e;
+      font-size:1.8rem;
+      font-weight:800;
+      text-decoration:none;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .logo i{font-size:1.5rem}
+
+    nav{
+      display:flex;
+      gap:25px;
+      align-items:center;
+    }
+    nav a{
+      color:#eee;
+      text-decoration:none;
+      font-weight:500;
+      transition:color 0.3s;
+      position:relative;
+      font-size:15px;
+    }
+    nav a:hover{color:#ff1e1e}
+    nav a::after{
+      content:'';
+      position:absolute;
+      bottom:-5px;
+      left:0;
+      width:0;
+      height:2px;
+      background:#ff1e1e;
+      transition:width 0.3s;
+    }
+    nav a:hover::after{width:100%}
+
+    /* Main Container */
+    .main-container{
+      text-align:center;
+      padding:40px;
+      background:rgba(0,0,0,0.85);
+      border-radius:20px;
+      box-shadow:0 0 30px rgba(255,255,255,0.1);
+      max-width:600px;
+      width:100%;
+      margin-top:20px;
+      animation:fadeIn 1.5s ease forwards;
+      border:1px solid rgba(255,255,255,0.05);
+    }
+
+    @keyframes fadeIn{
+      from{opacity:0;transform:translateY(-20px)}
+      to{opacity:1;transform:translateY(0)}
+    }
+
+    /* Gmail Section - Thumb.html Style */
+    .gmail-section{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:15px;
+      margin-bottom:25px;
+      background:rgba(20,20,20,0.9);
+      padding:15px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,0.1);
+    }
+
+    .gmail-section img{
+      width:50px;
+      height:50px;
+      border-radius:8px;
+      padding:5px;
+      background:rgba(255,255,255,0.05);
+    }
+
+    .gmail-text{
+      text-align:left;
+    }
+
+    .gmail-text .email{
+      font-size:18px;
+      font-weight:600;
+      color:#fff;
+    }
+
+    .gmail-text .label{
+      font-size:14px;
+      color:#aaa;
+    }
+
+    /* Discord Button - Thumb.html Style */
+    .discord-button{
+      padding:14px 30px;
+      background:#7289da;
+      color:#fff;
+      border-radius:12px;
+      text-decoration:none;
+      font-weight:600;
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      margin:20px auto;
+      transition:all 0.3s;
+      border:none;
+      cursor:pointer;
+      font-size:16px;
+      width:auto;
+    }
+    .discord-button:hover{
+      transform:scale(1.05);
+      background:#677bc4;
+      box-shadow:0 10px 20px rgba(114,137,218,0.3);
+    }
+
+    /* Big Chat Button */
+    .big-chat-section{
+      margin:40px 0;
+      text-align:center;
+    }
+
+    .big-chat-button{
+      padding:25px 50px;
+      background:#ff1e1e;
+      color:#000;
+      font-size:26px;
+      font-weight:700;
+      border:none;
+      border-radius:15px;
+      cursor:pointer;
+      box-shadow:0 0 40px rgba(255,30,30,0.7);
+      transition:all 0.3s;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:20px;
+      margin:30px auto;
+      animation:pulse 2s infinite;
+      width:100%;
+      max-width:500px;
+    }
+
+    .big-chat-button:hover{
+      transform:scale(1.05);
+      box-shadow:0 0 60px rgba(255,30,30,0.9);
+      background:#fff;
+    }
+
+    @keyframes pulse{
+      0%{box-shadow:0 0 40px rgba(255,30,30,0.7)}
+      50%{box-shadow:0 0 60px rgba(255,30,30,0.9)}
+      100%{box-shadow:0 0 40px rgba(255,30,30,0.7)}
+    }
+
+    .big-chat-button i{
+      font-size:32px;
+    }
+
+    .chat-instruction{
+      background:rgba(20,20,20,0.8);
+      padding:20px;
+      border-radius:15px;
+      margin-top:20px;
+      border:1px solid rgba(255,255,255,0.05);
+    }
+
+    .chat-instruction p{
+      color:#ff9999;
+      font-size:16px;
+      line-height:1.6;
+      margin:10px 0;
+    }
+
+    /* Services Info */
+    .services-info{
+      background:rgba(20,20,20,0.8);
+      padding:25px;
+      border-radius:15px;
+      margin:30px 0;
+      border:1px solid rgba(255,255,255,0.05);
+      text-align:left;
+    }
+
+    .services-info h3{
+      color:#fff;
+      margin-bottom:15px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+
+    .services-info h3 i{
+      color:#ff1e1e;
+    }
+
+    .services-info p{
+      color:#aaa;
+      line-height:1.6;
+      margin-bottom:15px;
+    }
+
+    /* Footer */
+    .footer{
+      margin-top:40px;
+      text-align:center;
+      color:#888;
+      font-size:14px;
+      padding-top:20px;
+      border-top:1px solid rgba(255,255,255,0.05);
+      width:100%;
+      max-width:600px;
+    }
+
+    /* Responsive */
+    @media(max-width:768px){
+      .top-header{
+        flex-direction:column;
+        gap:15px;
+        text-align:center;
+      }
+      
+      nav{
+        flex-wrap:wrap;
+        justify-content:center;
+        gap:15px;
+      }
+      
+      .main-container{
+        padding:25px;
+      }
+      
+      .big-chat-button{
+        padding:20px 30px;
+        font-size:22px;
+      }
+    }
+
+    @media(max-width:480px){
+      .big-chat-button{
+        padding:18px 25px;
+        font-size:20px;
+      }
+      
+      .big-chat-button i{
+        font-size:28px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- Top Header - Thumb.html Style -->
+<div class="top-header">
+  <a href="index.html" class="logo">
+    <i class="fas fa-play-circle"></i>THUMB PRO
+  </a>
+  
+  <nav>
+    <a href="thumb.html"><i class="fas fa-images"></i> Gallery</a>
+    <a href="order.html" style="color:#ff1e1e"><i class="fas fa-shopping-cart"></i> Order</a>
+    <a href="https://discord.gg/ePSsf6gH25" target="_blank"><i class="fab fa-discord"></i> Discord</a>
+  </nav>
+</div>
+
+<!-- Main Container -->
+<div class="main-container">
+  <!-- Gmail Section - Thumb.html Style -->
+  <div class="gmail-section">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/4/4e/Gmail_Icon.png" alt="Gmail">
+    <div class="gmail-text">
+      <div class="email">ThumbPro0@gmail.com</div>
+      <div class="label">Contact for custom orders</div>
+    </div>
+  </div>
+
+  <!-- Discord Button -->
+  <button class="discord-button" onclick="window.open('https://discord.com/invite/ePSsf6gH25', '_blank')">
+    <i class="fab fa-discord"></i> Join Discord Server
+  </button>
+  
+  <div style="color:#aaa; margin-bottom:30px; font-size:14px;">
+    Join our Discord for community discussions and updates
+  </div>
+
+  <!-- Big Chat Section -->
+  <div class="big-chat-section">
+    <h2 style="color:#fff; margin-bottom:20px; font-size:28px;">🚀 Place Your Order Now</h2>
+    
+    <button class="big-chat-button" onclick="openChat()">
+      <i class="fas fa-comment-dots"></i>
+      Start Live Chat for Order
+    </button>
+    
+    <div class="chat-instruction">
+      <p><strong>Click the button above to open Live Chat</strong></p>
+      <p>Our team is available 24/7 to take your orders and answer questions</p>
+      <p>Order directly via chat - No forms or waiting!</p>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<div class="footer">
+  <p>© 2024 Thumb Pro — Professional Thumbnail & Video Editing Services</p>
+  <p style="margin-top:5px; font-size:12px; color:#666;">All orders processed via secure chat system</p>
+</div>
+
+<script>
+// Function to open Tawk.to chat
+function openChat() {
+  if (typeof Tawk_API !== 'undefined') {
+    Tawk_API.maximize();
+    // Set visitor info
+    Tawk_API.setAttributes({
+      'name': 'Order Page Visitor',
+      'email': '',
+      'page': 'Order Page'
+    }, function(error){});
+  } else {
+    alert("Chat system loading... Please try again in a moment.");
+  }
+}
+
+// Auto-open chat after 3 seconds
+window.onload = function() {
+  setTimeout(function() {
+    if (typeof Tawk_API !== 'undefined') {
+      // Optional: Auto-open chat
+      // Tawk_API.maximize();
+    }
+  }, 3000);
+};
+</script>
+
+<!--Start of Tawk.to Script-->
+<script type="text/javascript">
+var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+(function(){
+var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
+s1.async=true;
+s1.src='https://embed.tawk.to/696aa2ed02ffaa198225ce6a/1jf48osto';
+s1.charset='UTF-8';
+s1.setAttribute('crossorigin','*');
+s0.parentNode.insertBefore(s1,s0);
+})();
+</script>
+<!--End of Tawk.to Script-->
+
+</body>
+</html>

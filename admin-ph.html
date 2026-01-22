@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - Thumb Pro Tickets</title>
+
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+
+  <style>
+    * {margin:0; padding:0; box-sizing:border-box; font-family:'Poppins', sans-serif;}
+    body, html {height:100%; overflow-x:hidden; scroll-behavior:smooth;}
+
+    body{
+      background: linear-gradient(-45deg, #000000, #333333, #000000, #666666);
+      background-size:400% 400%;
+      animation:gradientBG 15s ease infinite;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      color:#fff;
+      padding:20px;
+      min-height:100vh;
+    }
+
+    @keyframes gradientBG{
+      0%{background-position:0% 50%}
+      50%{background-position:100% 50%}
+      100%{background-position:0% 50%}
+    }
+
+    /* Admin Login Screen */
+    .admin-login{
+      max-width:400px;
+      width:100%;
+      margin:auto;
+      background:rgba(0,0,0,0.8);
+      border-radius:15px;
+      padding:40px;
+      border:1px solid rgba(255,30,30,0.3);
+      text-align:center;
+    }
+
+    .admin-login h1{
+      color:#ff1e1e;
+      margin-bottom:20px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+    }
+
+    .admin-login input{
+      width:100%;
+      padding:15px;
+      margin:15px 0;
+      background:rgba(0,0,0,0.3);
+      border:1px solid rgba(255,255,255,0.1);
+      border-radius:8px;
+      color:#fff;
+      font-size:16px;
+      text-align:center;
+      letter-spacing:5px;
+    }
+
+    .admin-login button{
+      width:100%;
+      padding:15px;
+      background:#ff1e1e;
+      color:#000;
+      border:none;
+      border-radius:8px;
+      font-weight:700;
+      font-size:16px;
+      cursor:pointer;
+      margin-top:10px;
+    }
+
+    .admin-login button:hover{
+      background:#fff;
+    }
+
+    /* Admin Panel */
+    .admin-panel{
+      width:100%;
+      max-width:1600px;
+      margin:20px auto;
+      display:none;
+    }
+
+    /* Admin Header */
+    .admin-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:20px;
+      background:rgba(0,0,0,0.7);
+      border-radius:15px;
+      margin-bottom:30px;
+      border:1px solid rgba(255,30,30,0.3);
+    }
+
+    .admin-header h1{
+      color:#ff1e1e;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+
+    .admin-controls{
+      display:flex;
+      gap:15px;
+    }
+
+    .admin-btn{
+      padding:10px 20px;
+      border-radius:8px;
+      border:none;
+      font-weight:600;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+
+    .btn-logout{
+      background:rgba(255,30,30,0.2);
+      color:#ff1e1e;
+    }
+
+    .btn-logout:hover{
+      background:rgba(255,30,30,0.3);
+    }
+
+    .btn-refresh{
+      background:rgba(0,100,255,0.2);
+      color:#00aaff;
+    }
+
+    .btn-refresh:hover{
+      background:rgba(0,100,255,0.3);
+    }
+
+    /* Dashboard Stats */
+    .admin-stats{
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));
+      gap:20px;
+      margin-bottom:30px;
+    }
+
+    .stat-card{
+      background:rgba(0,0,0,0.7);
+      border-radius:15px;
+      padding:25px;
+      text-align:center;
+      border:1px solid rgba(255,255,255,0.05);
+      transition:transform 0.3s;
+    }
+
+    .stat-card:hover{
+      transform:translateY(-5px);
+      border-color:rgba(255,30,30,0.3);
+    }
+
+    .stat-icon{
+      font-size:40px;
+      color:#ff1e1e;
+      margin-bottom:15px;
+    }
+
+    .stat-card h2{
+      font-size:32px;
+      margin-bottom:10px;
+    }
+
+    .stat-card p{
+      color:#aaa;
+      font-size:14px;
+    }
+
+    /* Admin Tabs */
+    .admin-tabs{
+      display:flex;
+      gap:10px;
+      margin-bottom:30px;
+      background:rgba(0,0,0,0.5);
+      padding:10px;
+      border-radius:10px;
+    }
+
+    .admin-tab{
+      padding:12px 25px;
+      background:transparent;
+      color:#aaa;
+      border:none;
+      border-radius:8px;
+      cursor:pointer;
+      font-weight:600;
+      transition:all 0.3s;
+    }
+
+    .admin-tab.active{
+      background:#ff1e1e;
+      color:#000;
+    }
+
+    .admin-tab:hover:not(.active){
+      background:rgba(255,255,255,0.05);
+      color:#fff;
+    }
+
+    /* Tickets Table */
+    .tickets-table-container{
+      background:rgba(0,0,0,0.7);
+      border-radius:15px;
+      padding:30px;
+      border:1px solid rgba(255,255,255,0.05);
+      margin-bottom:30px;
+      overflow-x:auto;
+    }
+
+    .tickets-table{
+      width:100%;
+      border-collapse:collapse;
+    }
+
+    .tickets-table th{
+      text-align:left;
+      padding:15px;
+      background:rgba(255,30,30,0.1);
+      color:#ff1e1e;
+      font-weight:600;
+      border-bottom:2px solid rgba(255,30,30,0.3);
+    }
+
+    .tickets-table td{
+      padding:15px;
+      border-bottom:1px solid rgba(255,255,255,0.05);
+    }
+
+    .tickets-table tr:hover{
+      background:rgba(255,255,255,0.03);
+    }
+
+    .status-badge{
+      padding:5px 12px;
+      border-radius:12px;
+      font-size:12px;
+      font-weight:600;
+    }
+
+    .badge-open{ background:rgba(255,30,30,0.2); color:#ff1e1e; }
+    .badge-progress{ background:rgba(255,165,0,0.2); color:#ffa500; }
+    .badge-resolved{ background:rgba(0,255,0,0.2); color:#00ff00; }
+
+    .priority-badge{
+      padding:5px 12px;
+      border-radius:12px;
+      font-size:12px;
+      font-weight:600;
+    }
+
+    .priority-low{ background:rgba(0,255,0,0.1); color:#00ff00; }
+    .priority-medium{ background:rgba(255,165,0,0.1); color:#ffa500; }
+    .priority-high{ background:rgba(255,100,0,0.1); color:#ff6b6b; }
+    .priority-urgent{ background:rgba(255,30,30,0.2); color:#ff1e1e; }
+
+    .action-btn{
+      padding:6px 12px;
+      border-radius:6px;
+      border:none;
+      font-size:12px;
+      cursor:pointer;
+      margin:2px;
+      display:inline-flex;
+      align-items:center;
+      gap:5px;
+    }
+
+    .btn-view{ background:rgba(0,100,255,0.2); color:#00aaff; }
+    .btn-reply{ background:rgba(0,255,0,0.2); color:#00ff00; }
+    .btn-delete{ background:rgba(255,0,0,0.2); color:#ff4444; }
+
+    /* Chat Modal */
+    .chat-modal-overlay{
+      display:none;
+      position:fixed;
+      top:0;
+      left:0;
+      width:100%;
+      height:100%;
+      background:rgba(0,0,0,0.95);
+      z-index:2000;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+    }
+
+    .chat-modal{
+      width:100%;
+      max-width:1200px;
+      background:rgba(20,20,20,0.95);
+      border-radius:15px;
+      border:1px solid rgba(255,30,30,0.3);
+      display:flex;
+      flex-direction:column;
+      height:90vh;
+    }
+
+    .chat-modal-header{
+      padding:20px;
+      border-bottom:1px solid rgba(255,255,255,0.05);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+
+    .chat-modal-header h2{
+      color:#ff1e1e;
+      font-size:20px;
+    }
+
+    .chat-modal-close{
+      background:transparent;
+      border:none;
+      color:#fff;
+      font-size:28px;
+      cursor:pointer;
+    }
+
+    .chat-modal-body{
+      flex:1;
+      display:flex;
+    }
+
+    .chat-sidebar{
+      width:300px;
+      border-right:1px solid rgba(255,255,255,0.05);
+      padding:20px;
+      overflow-y:auto;
+    }
+
+    .chat-info h3{
+      color:#fff;
+      margin-bottom:15px;
+      font-size:18px;
+    }
+
+    .chat-info-detail{
+      margin-bottom:15px;
+    }
+
+    .chat-info-detail label{
+      display:block;
+      color:#aaa;
+      font-size:12px;
+      margin-bottom:5px;
+    }
+
+    .chat-info-detail span{
+      color:#fff;
+      font-weight:500;
+    }
+
+    .chat-actions{
+      margin-top:20px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+
+    .chat-action-btn{
+      padding:10px;
+      border-radius:8px;
+      border:none;
+      font-weight:600;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      justify-content:center;
+    }
+
+    .chat-action-resolve{
+      background:rgba(0,255,0,0.2);
+      color:#00ff00;
+    }
+
+    .chat-action-close{
+      background:rgba(255,30,30,0.2);
+      color:#ff1e1e;
+    }
+
+    .chat-messages{
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      padding:20px;
+    }
+
+    .messages-container{
+      flex:1;
+      overflow-y:auto;
+      padding:15px;
+      background:rgba(0,0,0,0.3);
+      border-radius:10px;
+      margin-bottom:15px;
+      display:flex;
+      flex-direction:column;
+      gap:15px;
+    }
+
+    .admin-message{
+      align-self:flex-start;
+      max-width:70%;
+      padding:12px 15px;
+      background:rgba(255,30,30,0.2);
+      border-radius:15px;
+      border-bottom-left-radius:5px;
+    }
+
+    .user-message{
+      align-self:flex-end;
+      max-width:70%;
+      padding:12px 15px;
+      background:rgba(255,255,255,0.1);
+      border-radius:15px;
+      border-bottom-right-radius:5px;
+    }
+
+    .message-sender{
+      font-size:12px;
+      font-weight:600;
+      margin-bottom:5px;
+      color:#ff1e1e;
+    }
+
+    .message-text{
+      line-height:1.5;
+    }
+
+    .message-time{
+      font-size:10px;
+      color:#888;
+      text-align:right;
+      margin-top:5px;
+    }
+
+    .chat-input-area{
+      display:flex;
+      gap:10px;
+    }
+
+    .chat-input{
+      flex:1;
+      padding:15px;
+      background:rgba(0,0,0,0.3);
+      border:1px solid rgba(255,255,255,0.1);
+      border-radius:10px;
+      color:#fff;
+      resize:none;
+      height:60px;
+    }
+
+    .chat-send-btn{
+      padding:0 25px;
+      background:#ff1e1e;
+      color:#000;
+      border:none;
+      border-radius:10px;
+      font-weight:600;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+
+    .chat-send-btn:hover{
+      background:#fff;
+    }
+
+    /* Loading Spinner */
+    .spinner{
+      width:40px;
+      height:40px;
+      border:4px solid rgba(255,255,255,0.1);
+      border-left-color:#ff1e1e;
+      border-radius:50%;
+      animation:spin 1s linear infinite;
+      margin:20px auto;
+    }
+
+    @keyframes spin{
+      to{transform:rotate(360deg)}
+    }
+
+    /* Responsive */
+    @media(max-width:1200px){
+      .chat-modal-body{
+        flex-direction:column;
+      }
+      
+      .chat-sidebar{
+        width:100%;
+        border-right:none;
+        border-bottom:1px solid rgba(255,255,255,0.05);
+      }
+    }
+
+    @media(max-width:768px){
+      .admin-header{
+        flex-direction:column;
+        gap:15px;
+        text-align:center;
+      }
+      
+      .admin-controls{
+        flex-wrap:wrap;
+        justify-content:center;
+      }
+      
+      .tickets-table{
+        font-size:14px;
+      }
+      
+      .tickets-table th,
+      .tickets-table td{
+        padding:10px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- Admin Login Screen -->
+<div class="admin-login" id="adminLogin">
+  <h1><i class="fas fa-user-shield"></i> Admin Login</h1>
+  <p style="color:#aaa; margin-bottom:30px;">Enter admin password to continue</p>
+  
+  <input type="password" id="adminPassword" placeholder="Enter Admin Password" 
+         maxlength="6" autocomplete="off">
+  
+  <button onclick="checkAdminPassword()">
+    <i class="fas fa-sign-in-alt"></i> Login as Admin
+  </button>
+  
+  <div style="margin-top:20px; color:#ff4444; display:none;" id="loginError">
+    <i class="fas fa-exclamation-circle"></i> Incorrect password
+  </div>
+</div>
+
+<!-- Admin Panel (Hidden by default) -->
+<div class="admin-panel" id="adminPanel">
+  
+  <!-- Admin Header -->
+  <div class="admin-header">
+    <h1><i class="fas fa-user-shield"></i> Admin Dashboard</h1>
+    
+    <div class="admin-controls">
+      <button class="admin-btn btn-refresh" onclick="refreshData()">
+        <i class="fas fa-sync-alt"></i> Refresh
+      </button>
+      <button class="admin-btn btn-logout" onclick="logoutAdmin()">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </button>
+    </div>
+  </div>
+  
+  <!-- Dashboard Stats -->
+  <div class="admin-stats" id="adminStats">
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="fas fa-ticket-alt"></i>
+      </div>
+      <h2 id="totalTickets">0</h2>
+      <p>Total Tickets</p>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="fas fa-clock"></i>
+      </div>
+      <h2 id="openTickets">0</h2>
+      <p>Open Tickets</p>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="fas fa-spinner"></i>
+      </div>
+      <h2 id="progressTickets">0</h2>
+      <p>In Progress</p>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="fas fa-check-circle"></i>
+      </div>
+      <h2 id="resolvedTickets">0</h2>
+      <p>Resolved</p>
+    </div>
+  </div>
+  
+  <!-- Admin Tabs -->
+  <div class="admin-tabs">
+    <button class="admin-tab active" onclick="showTab('all')">All Tickets</button>
+    <button class="admin-tab" onclick="showTab('open')">Open</button>
+    <button class="admin-tab" onclick="showTab('progress')">In Progress</button>
+    <button class="admin-tab" onclick="showTab('resolved')">Resolved</button>
+  </div>
+  
+  <!-- Tickets Table -->
+  <div class="tickets-table-container">
+    <div style="margin-bottom:20px; display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="color:#fff;">Tickets Management</h3>
+      <div style="color:#aaa; font-size:14px;">
+        <i class="fas fa-info-circle"></i> Click on a ticket to view and reply
+      </div>
+    </div>
+    
+    <table class="tickets-table" id="ticketsTable">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>User</th>
+          <th>Subject</th>
+          <th>Type</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Created</th>
+          <th>Last Updated</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="ticketsTableBody">
+        <tr>
+          <td colspan="9" style="text-align:center; padding:40px;">
+            <div class="spinner"></div>
+            <p style="color:#aaa; margin-top:10px;">Loading tickets...</p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Chat Modal -->
+<div class="chat-modal-overlay" id="chatModal">
+  <div class="chat-modal">
+    <div class="chat-modal-header">
+      <h2 id="chatModalTitle">Ticket Conversation</h2>
+      <button class="chat-modal-close" onclick="closeChatModal()">×</button>
+    </div>
+    
+    <div class="chat-modal-body">
+      <!-- Left Sidebar - Ticket Info -->
+      <div class="chat-sidebar">
+        <div class="chat-info">
+          <h3>Ticket Information</h3>
+          
+          <div class="chat-info-detail">
+            <label>Ticket ID</label>
+            <span id="chatTicketId">#000</span>
+          </div>
+          
+          <div class="chat-info-detail">
+            <label>User</label>
+            <span id="chatUserName">John Doe</span>
+          </div>
+          
+          <div class="chat-info-detail">
+            <label>Email</label>
+            <span id="chatUserEmail">user@email.com</span>
+          </div>
+          
+          <div class="chat-info-detail">
+            <label>Type</label>
+            <span id="chatTicketType">Technical Support</span>
+          </div>
+          
+          <div class="chat-info-detail">
+            <label>Priority</label>
+            <span id="chatTicketPriority">High</span>
+          </div>
+          
+          <div class="chat-info-detail">
+            <label>Status</label>
+            <span id="chatTicketStatus">Open</span>
+          </div>
+          
+          <div class="chat-info-detail">
+            <label>Created</label>
+            <span id="chatCreatedAt">Jan 1, 2024</span>
+          </div>
+        </div>
+        
+        <div class="chat-actions">
+          <button class="chat-action-btn chat-action-resolve" onclick="adminResolveTicket()">
+            <i class="fas fa-check"></i> Mark as Resolved
+          </button>
+          
+          <button class="chat-action-btn chat-action-close" onclick="adminCloseTicket()">
+            <i class="fas fa-times"></i> Close Ticket
+          </button>
+        </div>
+      </div>
+      
+      <!-- Right Side - Messages -->
+      <div class="chat-messages">
+        <div class="messages-container" id="adminMessagesContainer">
+          <!-- Messages will be loaded here -->
+          <div class="spinner"></div>
+        </div>
+        
+        <div class="chat-input-area">
+          <textarea class="chat-input" id="adminMessageInput" 
+                    placeholder="Type your reply..."></textarea>
+          
+          <button class="chat-send-btn" onclick="sendAdminMessage()">
+            <i class="fas fa-paper-plane"></i> Send
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Firebase Configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyBJnAY8I-pTuBfgg956FGuXsN0fItfbe7w",
+  authDomain: "thumb-ticket.firebaseapp.com",
+  projectId: "thumb-ticket",
+  storageBucket: "thumb-ticket.firebasestorage.app",
+  messagingSenderId: "908495115670",
+  appId: "1:908495115670:web:2f9cd21bbaf6c41f2639b7",
+  measurementId: "G-BEEK168Q8D"
+};
+
+// Initialize Firebase
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const storage = firebase.storage();
+
+// Admin Variables
+let currentTab = 'all';
+let ticketsListener = null;
+let currentTicket = null;
+let messagesListener = null;
+const ADMIN_PASSWORD = '464646';
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+  // Check if admin is already logged in
+  const isAdmin = localStorage.getItem('adminLoggedIn') === 'true';
+  if (isAdmin) {
+    showAdminPanel();
+  }
+  
+  // Enter key for password input
+  document.getElementById('adminPassword').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+      checkAdminPassword();
+    }
+  });
+});
+
+// Check Admin Password
+function checkAdminPassword() {
+  const password = document.getElementById('adminPassword').value;
+  const errorDiv = document.getElementById('loginError');
+  
+  if (password === ADMIN_PASSWORD) {
+    // Correct password
+    localStorage.setItem('adminLoggedIn', 'true');
+    showAdminPanel();
+  } else {
+    // Wrong password
+    errorDiv.style.display = 'block';
+    document.getElementById('adminPassword').value = '';
+    document.getElementById('adminPassword').focus();
+    
+    // Shake animation
+    const loginDiv = document.getElementById('adminLogin');
+    loginDiv.style.animation = 'none';
+    setTimeout(() => {
+      loginDiv.style.animation = 'shake 0.5s';
+    }, 10);
+  }
+}
+
+// Show Admin Panel
+function showAdminPanel() {
+  document.getElementById('adminLogin').style.display = 'none';
+  document.getElementById('adminPanel').style.display = 'block';
+  loadAdminData();
+}
+
+// Load Admin Data
+function loadAdminData() {
+  loadTickets();
+  loadStats();
+}
+
+// Load Stats
+async function loadStats() {
+  try {
+    const ticketsSnapshot = await db.collection('tickets').get();
+    let total = 0, open = 0, progress = 0, resolved = 0;
+    
+    ticketsSnapshot.forEach(doc => {
+      const ticket = doc.data();
+      total++;
+      
+      switch(ticket.status) {
+        case 'open': open++; break;
+        case 'in-progress': progress++; break;
+        case 'resolved': resolved++; break;
+      }
+    });
+    
+    document.getElementById('totalTickets').textContent = total;
+    document.getElementById('openTickets').textContent = open;
+    document.getElementById('progressTickets').textContent = progress;
+    document.getElementById('resolvedTickets').textContent = resolved;
+    
+  } catch (error) {
+    console.error('Error loading stats:', error);
+  }
+}
+
+// Load Tickets
+function loadTickets() {
+  const tableBody = document.getElementById('ticketsTableBody');
+  tableBody.innerHTML = '<tr><td colspan="9"><div class="spinner"></div><p>Loading tickets...</p></td></tr>';
+  
+  // Remove previous listener
+  if (ticketsListener) {
+    ticketsListener();
+  }
+  
+  // Real-time listener for tickets
+  ticketsListener = db.collection('tickets')
+    .orderBy('updatedAt', 'desc')
+    .onSnapshot(snapshot => {
+      tableBody.innerHTML = '';
+      
+      if (snapshot.empty) {
+        tableBody.innerHTML = `
+          <tr>
+            <td colspan="9" style="text-align:center; padding:40px; color:#aaa;">
+              <i class="fas fa-ticket-alt" style="font-size:40px; margin-bottom:15px;"></i>
+              <h3>No tickets found</h3>
+              <p>When users create tickets, they will appear here</p>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+      
+      snapshot.forEach(doc => {
+        const ticket = { id: doc.id, ...doc.data() };
+        if (filterTicket(ticket)) {
+          renderTicketRow(ticket);
+        }
+      });
+      
+      // Update stats
+      loadStats();
+      
+    }, error => {
+      console.error('Error loading tickets:', error);
+      tableBody.innerHTML = `
+        <tr>
+          <td colspan="9" style="text-align:center; padding:40px; color:#ff4444;">
+            <i class="fas fa-exclamation-circle"></i>
+            <p>Error loading tickets: ${error.message}</p>
+          </td>
+        </tr>
+      `;
+    });
+}
+
+// Filter Ticket
+function filterTicket(ticket) {
+  switch(currentTab) {
+    case 'all': return true;
+    case 'open': return ticket.status === 'open';
+    case 'progress': return ticket.status === 'in-progress';
+    case 'resolved': return ticket.status === 'resolved';
+    default: return true;
+  }
+}
+
+// Render Ticket Row
+function renderTicketRow(ticket) {
+  const tableBody = document.getElementById('ticketsTableBody');
+  
+  const createdDate = ticket.createdAt ? 
+    new Date(ticket.createdAt.toDate()).toLocaleDateString() : 'N/A';
+  
+  const updatedDate = ticket.updatedAt ? 
+    new Date(ticket.updatedAt.toDate()).toLocaleDateString() : 'N/A';
+  
+  const statusClass = `badge-${ticket.status}`;
+  const priorityClass = `priority-${ticket.priority.toLowerCase()}`;
+  
+  const row = document.createElement('tr');
+  row.style.cursor = 'pointer';
+  row.onclick = () => openChatModal(ticket);
+  
+  row.innerHTML = `
+    <td>${ticket.id.substring(0, 8)}...</td>
+    <td>
+      <div style="font-weight:500;">${ticket.userName}</div>
+      <div style="font-size:12px; color:#aaa;">${ticket.userEmail}</div>
+    </td>
+    <td style="max-width:200px;">
+      <div style="font-weight:500;">${ticket.subject}</div>
+      <div style="font-size:12px; color:#aaa; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+        ${ticket.description.substring(0, 50)}...
+      </div>
+    </td>
+    <td>${ticket.type}</td>
+    <td><span class="priority-badge ${priorityClass}">${ticket.priority}</span></td>
+    <td><span class="status-badge ${statusClass}">${ticket.status}</span></td>
+    <td>${createdDate}</td>
+    <td>${updatedDate}</td>
+    <td>
+      <button class="action-btn btn-view" onclick="event.stopPropagation(); openChatModal(ticket)">
+        <i class="fas fa-eye"></i> View
+      </button>
+      <button class="action-btn btn-delete" onclick="event.stopPropagation(); deleteAdminTicket('${ticket.id}')">
+        <i class="fas fa-trash"></i>
+      </button>
+    </td>
+  `;
+  
+  tableBody.appendChild(row);
+}
+
+// Show Tab
+function showTab(tab) {
+  currentTab = tab;
+  
+  // Update active tab
+  document.querySelectorAll('.admin-tab').forEach(btn => {
+    btn.classList.remove('active');
+  });
+  event.target.classList.add('active');
+  
+  // Reload tickets with filter
+  loadTickets();
+}
+
+// Open Chat Modal
+function openChatModal(ticket) {
+  currentTicket = ticket;
+  
+  // Update modal title
+  document.getElementById('chatModalTitle').textContent = `Ticket: ${ticket.subject}`;
+  
+  // Update ticket info
+  document.getElementById('chatTicketId').textContent = `#${ticket.id.substring(0, 8)}`;
+  document.getElementById('chatUserName').textContent = ticket.userName;
+  document.getElementById('chatUserEmail').textContent = ticket.userEmail;
+  document.getElementById('chatTicketType').textContent = ticket.type;
+  document.getElementById('chatTicketPriority').textContent = ticket.priority;
+  document.getElementById('chatTicketStatus').textContent = ticket.status;
+  
+  const createdDate = ticket.createdAt ? 
+    new Date(ticket.createdAt.toDate()).toLocaleString() : 'N/A';
+  document.getElementById('chatCreatedAt').textContent = createdDate;
+  
+  // Show modal
+  document.getElementById('chatModal').style.display = 'flex';
+  
+  // Load messages
+  loadAdminMessages(ticket.id);
+}
+
+// Close Chat Modal
+function closeChatModal() {
+  document.getElementById('chatModal').style.display = 'none';
+  currentTicket = null;
+  
+  // Remove messages listener
+  if (messagesListener) {
+    messagesListener();
+    messagesListener = null;
+  }
+}
+
+// Load Admin Messages
+function loadAdminMessages(ticketId) {
+  const messagesContainer = document.getElementById('adminMessagesContainer');
+  messagesContainer.innerHTML = '<div class="spinner"></div>';
+  
+  // Remove previous listener
+  if (messagesListener) {
+    messagesListener();
+  }
+  
+  // Real-time listener for messages
+  messagesListener = db.collection('messages')
+    .where('ticketId', '==', ticketId)
+    .orderBy('timestamp', 'asc')
+    .onSnapshot(snapshot => {
+      messagesContainer.innerHTML = '';
+      
+      if (snapshot.empty) {
+        messagesContainer.innerHTML = `
+          <div style="text-align:center; padding:40px; color:#aaa;">
+            <i class="fas fa-comments"></i>
+            <p>No messages yet</p>
+          </div>
+        `;
+        return;
+      }
+      
+      snapshot.forEach(doc => {
+        const message = { id: doc.id, ...doc.data() };
+        renderAdminMessage(message);
+      });
+      
+      // Scroll to bottom
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      
+      // Mark messages as read
+      markAdminMessagesAsRead(ticketId);
+      
+    }, error => {
+      console.error('Error loading messages:', error);
+    });
+}
+
+// Render Admin Message
+function renderAdminMessage(message) {
+  const messagesContainer = document.getElementById('adminMessagesContainer');
+  
+  const time = message.timestamp ? 
+    new Date(message.timestamp.toDate()).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : '';
+  
+  const messageClass = message.isAdmin ? 'admin-message' : 'user-message';
+  const senderName = message.isAdmin ? 'Admin' : message.userName;
+  
+  const messageDiv = document.createElement('div');
+  messageDiv.className = messageClass;
+  
+  let contentHTML = '';
+  
+  if (message.type === 'text') {
+    contentHTML = `
+      <div class="message-sender">${senderName}</div>
+      <div class="message-text">${message.message}</div>
+      <div class="message-time">${time}</div>
+    `;
+  } else if (message.type === 'image') {
+    contentHTML = `
+      <div class="message-sender">${senderName}</div>
+      <div style="margin:10px 0;">
+        <img src="${message.fileUrl}" alt="${message.fileName}" 
+             style="max-width:300px; border-radius:10px; cursor:pointer;" 
+             onclick="window.open('${message.fileUrl}', '_blank')">
+      </div>
+      <div class="message-time">${time}</div>
+    `;
+  } else {
+    contentHTML = `
+      <div class="message-sender">${senderName}</div>
+      <div style="margin:10px 0; padding:10px; background:rgba(0,0,0,0.3); border-radius:8px;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <i class="fas fa-file" style="color:#ff1e1e;"></i>
+          <div>
+            <div style="font-weight:500;">${message.fileName}</div>
+            <div style="font-size:12px; color:#aaa;">${message.type === 'video' ? 'Video' : 'File'}</div>
+          </div>
+          <a href="${message.fileUrl}" target="_blank" style="margin-left:auto; color:#ff1e1e;">
+            <i class="fas fa-download"></i>
+          </a>
+        </div>
+      </div>
+      <div class="message-time">${time}</div>
+    `;
+  }
+  
+  messageDiv.innerHTML = contentHTML;
+  messagesContainer.appendChild(messageDiv);
+}
+
+// Mark Messages as Read
+async function markAdminMessagesAsRead(ticketId) {
+  try {
+    // Get unread user messages
+    const unreadMessages = await db.collection('messages')
+      .where('ticketId', '==', ticketId)
+      .where('isAdmin', '==', false)
+      .where('read', '==', false)
+      .get();
+    
+    // Mark as read
+    const batch = db.batch();
+    unreadMessages.forEach(doc => {
+      batch.update(doc.ref, { 
+        read: true, 
+        readAt: firebase.firestore.FieldValue.serverTimestamp() 
+      });
+    });
+    
+    if (!unreadMessages.empty) {
+      await batch.commit();
+      
+      // Update ticket unread count
+      await db.collection('tickets').doc(ticketId).update({
+        unreadCount: 0
+      });
+    }
+  } catch (error) {
+    console.error('Error marking messages as read:', error);
+  }
+}
+
+// Send Admin Message
+async function sendAdminMessage() {
+  if (!currentTicket) return;
+  
+  const messageInput = document.getElementById('adminMessageInput');
+  const message = messageInput.value.trim();
+  
+  if (!message) {
+    alert('Please enter a message');
+    return;
+  }
+  
+  try {
+    // Create message
+    await db.collection('messages').add({
+      ticketId: currentTicket.id,
+      userId: 'admin',
+      userName: 'Admin',
+      userEmail: 'thumbpro0@gmail.com',
+      message: message,
+      type: 'text',
+      timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+      isAdmin: true,
+      read: false
+    });
+    
+    // Update ticket status to "in-progress" if it's open
+    if (currentTicket.status === 'open') {
+      await db.collection('tickets').doc(currentTicket.id).update({
+        status: 'in-progress',
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        unreadCount: firebase.firestore.FieldValue.increment(1)
+      });
+      
+      // Update current ticket status
+      currentTicket.status = 'in-progress';
+      document.getElementById('chatTicketStatus').textContent = 'in-progress';
+    } else {
+      // Just update timestamp and unread count
+      await db.collection('tickets').doc(currentTicket.id).update({
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        unreadCount: firebase.firestore.FieldValue.increment(1)
+      });
+    }
+    
+    // Clear input
+    messageInput.value = '';
+    
+  } catch (error) {
+    console.error('Error sending message:', error);
+    alert('Error sending message: ' + error.message);
+  }
+}
+
+// Admin Resolve Ticket
+async function adminResolveTicket() {
+  if (!currentTicket || !confirm('Mark this ticket as resolved?')) return;
+  
+  try {
+    await db.collection('tickets').doc(currentTicket.id).update({
+      status: 'resolved',
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    
+    // Add resolution message
+    await db.collection('messages').add({
+      ticketId: currentTicket.id,
+      userId: 'admin',
+      userName: 'Admin',
+      userEmail: 'admin@thumbpro.com',
+      message: 'Ticket resolved by admin.',
+      type: 'text',
+      timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+      isAdmin: true,
+      read: false
+    });
+    
+    // Update current ticket status
+    currentTicket.status = 'resolved';
+    document.getElementById('chatTicketStatus').textContent = 'resolved';
+    
+    alert('Ticket marked as resolved');
+    
+    // Reload tickets table
+    loadTickets();
+    
+  } catch (error) {
+    console.error('Error resolving ticket:', error);
+    alert('Error: ' + error.message);
+  }
+}
+
+// Admin Close Ticket
+async function adminCloseTicket() {
+  if (!currentTicket || !confirm('Close this ticket? User won\'t be able to reply.')) return;
+  
+  try {
+    await db.collection('tickets').doc(currentTicket.id).update({
+      status: 'closed',
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    
+    // Add closing message
+    await db.collection('messages').add({
+      ticketId: currentTicket.id,
+      userId: 'admin',
+      userName: 'Admin',
+      userEmail: 'admin@thumbpro.com',
+      message: 'Ticket closed by admin.',
+      type: 'text',
+      timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+      isAdmin: true,
+      read: false
+    });
+    
+    // Update current ticket status
+    currentTicket.status = 'closed';
+    document.getElementById('chatTicketStatus').textContent = 'closed';
+    
+    alert('Ticket closed');
+    
+    // Reload tickets table
+    loadTickets();
+    
+  } catch (error) {
+    console.error('Error closing ticket:', error);
+    alert('Error: ' + error.message);
+  }
+}
+
+// Delete Admin Ticket
+async function deleteAdminTicket(ticketId) {
+  if (!confirm('Delete this ticket permanently? This will also delete all messages and files.')) return;
+  
+  try {
+    // Delete ticket
+    await db.collection('tickets').doc(ticketId).delete();
+    
+    // Delete all messages for this ticket
+    const messagesSnapshot = await db.collection('messages')
+      .where('ticketId', '==', ticketId)
+      .get();
+    
+    const batch = db.batch();
+    messagesSnapshot.forEach(doc => {
+      batch.delete(doc.ref);
+    });
+    await batch.commit();
+    
+    // Close chat modal if open
+    if (currentTicket && currentTicket.id === ticketId) {
+      closeChatModal();
+    }
+    
+    alert('Ticket deleted successfully');
+    
+  } catch (error) {
+    console.error('Error deleting ticket:', error);
+    alert('Error: ' + error.message);
+  }
+}
+
+// Refresh Data
+function refreshData() {
+  loadTickets();
+  loadStats();
+  alert('Data refreshed');
+}
+
+// Logout Admin
+function logoutAdmin() {
+  localStorage.removeItem('adminLoggedIn');
+  location.reload();
+}
+
+// Close modals with ESC key
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeChatModal();
+  }
+});
+
+// Shake animation
+const style = document.createElement('style');
+style.textContent = `
+  @keyframes shake {
+    0%, 100% {transform: translateX(0);}
+    10%, 30%, 50%, 70%, 90% {transform: translateX(-5px);}
+    20%, 40%, 60%, 80% {transform: translateX(5px);}
+  }
+`;
+document.head.appendChild(style);
+</script>
+
+</body>
+</html>

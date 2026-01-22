@@ -1,0 +1,966 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Register — Thumb Pro</title>
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png">
+  
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      background: #000;
+      color: #fff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+      position: relative;
+      overflow-x: hidden;
+    }
+    
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('https://ik.imagekit.io/pzk8y6nia/GHAST.jpg?tr=bl-30,blur-10');
+      background-size: cover;
+      background-position: center;
+      opacity: 0.1;
+      z-index: -1;
+    }
+    
+    .container {
+      width: 100%;
+      max-width: 500px;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+      background: rgba(11, 11, 11, 0.95);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 30, 30, 0.1);
+    }
+    
+    /* Header */
+    .header {
+      padding: 40px 40px 20px;
+      text-align: center;
+      background: linear-gradient(135deg, rgba(255, 30, 30, 0.1), rgba(26, 26, 46, 0.8));
+    }
+    
+    .logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 15px;
+    }
+    
+    .logo img {
+      width: 50px;
+      height: 50px;
+      border-radius: 10px;
+      border: 2px solid #ff1e1e;
+    }
+    
+    .logo h1 {
+      font-size: 28px;
+      background: linear-gradient(90deg, #ff5f6d, #ffc371);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    
+    .header h2 {
+      font-size: 24px;
+      margin-bottom: 10px;
+      color: #fff;
+    }
+    
+    .header p {
+      color: rgba(255, 255, 255, 0.7);
+      line-height: 1.6;
+    }
+    
+    /* Form */
+    .form-container {
+      padding: 30px 40px 40px;
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    .form-label {
+      display: block;
+      margin-bottom: 8px;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 14px;
+      font-weight: 500;
+    }
+    
+    .input-with-icon {
+      position: relative;
+    }
+    
+    .input-with-icon i {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: rgba(255, 255, 255, 0.5);
+    }
+    
+    .form-control {
+      width: 100%;
+      padding: 14px 15px 14px 45px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      color: #fff;
+      font-size: 15px;
+      transition: all 0.3s;
+    }
+    
+    .form-control:focus {
+      outline: none;
+      border-color: #ff1e1e;
+      box-shadow: 0 0 0 2px rgba(255, 30, 30, 0.2);
+    }
+    
+    .error-message {
+      color: #ff4444;
+      font-size: 12px;
+      margin-top: 5px;
+      display: none;
+    }
+    
+    /* Password Strength */
+    .strength-meter {
+      height: 5px;
+      background: #222;
+      border-radius: 5px;
+      margin-top: 5px;
+      overflow: hidden;
+    }
+    
+    .strength-bar {
+      height: 100%;
+      width: 0%;
+      transition: width 0.3s, background 0.3s;
+      border-radius: 5px;
+    }
+    
+    .strength-text {
+      font-size: 12px;
+      margin-top: 5px;
+      display: flex;
+      justify-content: space-between;
+    }
+    
+    .requirements {
+      margin-top: 15px;
+      padding: 15px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 10px;
+      border: 1px solid rgba(255, 30, 30, 0.1);
+      display: none;
+    }
+    
+    .requirements.show {
+      display: block;
+    }
+    
+    .requirements h4 {
+      font-size: 14px;
+      margin-bottom: 10px;
+      color: rgba(255, 255, 255, 0.8);
+    }
+    
+    .req-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 5px 0;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.6);
+    }
+    
+    .req-item.valid {
+      color: #4CAF50;
+    }
+    
+    .req-item.invalid {
+      color: #ff4444;
+    }
+    
+    .req-item i {
+      font-size: 10px;
+    }
+    
+    /* Checkbox */
+    .checkbox-group {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 20px 0;
+    }
+    
+    .checkbox-group input[type="checkbox"] {
+      margin-top: 3px;
+      accent-color: #ff1e1e;
+    }
+    
+    .checkbox-group label {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    
+    .checkbox-group a {
+      color: #ff1e1e;
+      text-decoration: none;
+    }
+    
+    .checkbox-group a:hover {
+      text-decoration: underline;
+    }
+    
+    /* Buttons */
+    .btn {
+      width: 100%;
+      padding: 15px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(90deg, #ff5f6d, #ffc371);
+      color: #000;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 16px;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(255, 95, 109, 0.3);
+    }
+    
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+    
+    .btn-google {
+      background: #fff;
+      color: #000;
+      border: 1px solid #ddd;
+    }
+    
+    .btn-google:hover {
+      background: #f8f8f8;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+    
+    .btn-google img {
+      width: 20px;
+      height: 20px;
+    }
+    
+    /* Divider */
+    .divider {
+      display: flex;
+      align-items: center;
+      margin: 20px 0;
+      color: rgba(255, 255, 255, 0.5);
+    }
+    
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+    
+    .divider span {
+      padding: 0 15px;
+      font-size: 14px;
+    }
+    
+    /* Links */
+    .links {
+      text-align: center;
+      margin-top: 25px;
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 14px;
+    }
+    
+    .links a {
+      color: #ff1e1e;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    
+    .links a:hover {
+      text-decoration: underline;
+    }
+    
+    /* Success Message */
+    .success-message {
+      display: none;
+      text-align: center;
+      padding: 40px 20px;
+    }
+    
+    .success-icon {
+      font-size: 60px;
+      color: #4CAF50;
+      margin-bottom: 20px;
+      animation: bounce 1s;
+    }
+    
+    @keyframes bounce {
+      0%, 20%, 60%, 100% {transform: translateY(0);}
+      40% {transform: translateY(-20px);}
+      80% {transform: translateY(-10px);}
+    }
+    
+    /* Loading Spinner */
+    .loading-spinner {
+      display: none;
+      text-align: center;
+      padding: 40px 20px;
+    }
+    
+    .spinner {
+      width: 60px;
+      height: 60px;
+      border: 5px solid rgba(255, 255, 255, 0.1);
+      border-top: 5px solid #ff1e1e;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 20px;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    /* Password Toggle */
+    .password-toggle {
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, 0.5);
+      cursor: pointer;
+    }
+    
+    /* Alert */
+    .alert {
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      display: none;
+    }
+    
+    .alert-success {
+      background: rgba(0, 255, 0, 0.1);
+      border: 1px solid rgba(0, 255, 0, 0.2);
+      color: #00ff00;
+    }
+    
+    .alert-error {
+      background: rgba(255, 0, 0, 0.1);
+      border: 1px solid rgba(255, 0, 0, 0.2);
+      color: #ff4444;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+      .container {
+        max-width: 100%;
+      }
+      
+      .header,
+      .form-container {
+        padding: 30px 25px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div class="logo">
+        <img src="https://ik.imagekit.io/pzk8y6nia/WhatsApp%20Image%202025-09-07%20at%2002.09.29_2eec82fb.jpg" alt="Thumb Pro">
+        <h1>Thumb Pro</h1>
+      </div>
+      
+      <h2>Join Our Community</h2>
+      <p>Create your account to access professional thumbnail design services</p>
+    </div>
+    
+    <!-- Alert Messages -->
+    <div id="alertMessage" class="alert"></div>
+    
+    <!-- Form Container -->
+    <div class="form-container">
+      <!-- Check if already logged in -->
+      <div id="alreadyLoggedIn" style="display: none; text-align: center; padding: 40px;">
+        <div style="font-size: 50px; color: #4CAF50; margin-bottom: 20px;">
+          <i class="fas fa-check-circle"></i>
+        </div>
+        <h2>You're Already Logged In!</h2>
+        <p>Redirecting to homepage...</p>
+        <button class="btn" onclick="goToHomepage()" style="margin-top: 30px;">
+          <i class="fas fa-home"></i> Go to Homepage
+        </button>
+      </div>
+      
+      <!-- Register Form -->
+      <div id="registerSection">
+        <!-- Google Register -->
+        <button class="btn btn-google" onclick="googleRegister()">
+          <img src="https://cdn-icons-png.flaticon.com/512/2991/2991148.png" alt="Google">
+          Register with Google
+        </button>
+        
+        <div class="divider">
+          <span>Or register with email</span>
+        </div>
+        
+        <!-- Email Register Form -->
+        <form id="registerForm">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <div class="input-with-icon">
+              <i class="fas fa-user"></i>
+              <input type="text" id="userName" class="form-control" placeholder="Enter your full name" autocomplete="name" required>
+            </div>
+            <div class="error-message" id="userNameError"></div>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <div class="input-with-icon">
+              <i class="fas fa-envelope"></i>
+              <input type="email" id="email" class="form-control" placeholder="your@email.com" autocomplete="email" required>
+            </div>
+            <div class="error-message" id="emailError"></div>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <div class="input-with-icon">
+              <i class="fas fa-lock"></i>
+              <input type="password" id="pass" class="form-control" placeholder="Create a strong password" autocomplete="new-password" required>
+              <button type="button" class="password-toggle" onclick="togglePassword('pass')">
+                <i class="fas fa-eye"></i>
+              </button>
+            </div>
+            
+            <div class="strength-meter">
+              <div class="strength-bar" id="strengthBar"></div>
+            </div>
+            <div class="strength-text">
+              <span id="strengthText">Password strength: Very weak</span>
+              <span id="passwordLength">0 chars</span>
+            </div>
+            
+            <div class="requirements" id="requirements">
+              <h4>Password Requirements:</h4>
+              <div class="req-item invalid" id="req1">
+                <i class="fas fa-circle"></i>
+                <span>At least 8 characters</span>
+              </div>
+              <div class="req-item invalid" id="req2">
+                <i class="fas fa-circle"></i>
+                <span>Contains uppercase letter</span>
+              </div>
+              <div class="req-item invalid" id="req3">
+                <i class="fas fa-circle"></i>
+                <span>Contains lowercase letter</span>
+              </div>
+              <div class="req-item invalid" id="req4">
+                <i class="fas fa-circle"></i>
+                <span>Contains number</span>
+              </div>
+              <div class="req-item invalid" id="req5">
+                <i class="fas fa-circle"></i>
+                <span>Contains special character</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Confirm Password</label>
+            <div class="input-with-icon">
+              <i class="fas fa-lock"></i>
+              <input type="password" id="pass2" class="form-control" placeholder="Confirm your password" autocomplete="new-password" required>
+              <button type="button" class="password-toggle" onclick="togglePassword('pass2')">
+                <i class="fas fa-eye"></i>
+              </button>
+            </div>
+            <div class="error-message" id="pass2Error"></div>
+          </div>
+          
+          <div class="checkbox-group">
+            <input type="checkbox" id="terms" required>
+            <label for="terms">I agree to the <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a></label>
+          </div>
+          
+          <div class="checkbox-group">
+            <input type="checkbox" id="newsletter" checked>
+            <label for="newsletter">Subscribe to newsletter for updates and offers</label>
+          </div>
+          
+          <button type="button" id="regBtn" class="btn" onclick="emailRegister()">
+            <i class="fas fa-user-plus"></i> Create Account
+          </button>
+        </form>
+        
+        <!-- Links -->
+        <div class="links">
+          Already have an account? <a href="login.html">Login here</a>
+        </div>
+      </div>
+      
+      <!-- Success Message -->
+      <div class="success-message" id="successMessage">
+        <div class="success-icon">
+          <i class="fas fa-check-circle"></i>
+        </div>
+        <h3>Account Created Successfully!</h3>
+        <p>You will be redirected to login page shortly.</p>
+        <button class="btn" onclick="goToLogin()" style="margin-top: 20px;">
+          <i class="fas fa-sign-in-alt"></i> Go to Login
+        </button>
+      </div>
+      
+      <!-- Loading Spinner -->
+      <div class="loading-spinner" id="loadingSpinner">
+        <div class="spinner"></div>
+        <h3>Creating Your Account...</h3>
+        <p>Please wait while we set up your account</p>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    // Firebase Configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyBJnAY8I-pTuBfgg956FGuXsN0fItfbe7w",
+      authDomain: "thumb-ticket.firebaseapp.com",
+      projectId: "thumb-ticket",
+      storageBucket: "thumb-ticket.firebasestorage.app",
+      messagingSenderId: "908495115670",
+      appId: "1:908495115670:web:2f9cd21bbaf6c41f2639b7",
+      measurementId: "G-BEEK168Q8D"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    // Google Auth Provider
+    const googleProvider = new firebase.auth.GoogleAuthProvider();
+
+    // State variables
+    let isPasswordStrong = false;
+    let isEmailValid = false;
+    let isMatch = false;
+    
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+      checkLoginStatus();
+      setupEventListeners();
+    });
+    
+    // Show alert message
+    function showAlert(message, type) {
+      const alertDiv = document.getElementById('alertMessage');
+      alertDiv.textContent = message;
+      alertDiv.className = `alert alert-${type}`;
+      alertDiv.style.display = 'block';
+      
+      setTimeout(() => {
+        alertDiv.style.display = 'none';
+      }, 5000);
+    }
+    
+    // Check if user is already logged in
+    function checkLoginStatus() {
+      auth.onAuthStateChanged((user) => {
+        if (user) {
+          // User is already logged in
+          document.getElementById('alreadyLoggedIn').style.display = 'block';
+          document.getElementById('registerSection').style.display = 'none';
+          
+          setTimeout(() => {
+            goToHomepage();
+          }, 3000);
+        }
+      });
+    }
+    
+    // Go to homepage
+    function goToHomepage() {
+      window.location.href = 'index.html?login=success';
+    }
+    
+    // Go to login page
+    function goToLogin() {
+      window.location.href = 'login.html?registered=true';
+    }
+    
+    // Setup event listeners
+    function setupEventListeners() {
+      document.getElementById('userName').addEventListener('input', validateUserName);
+      document.getElementById('email').addEventListener('input', validateEmail);
+      document.getElementById('pass').addEventListener('input', validatePassword);
+      document.getElementById('pass2').addEventListener('input', validatePasswordMatch);
+      
+      // Enter key support
+      document.getElementById('pass2').addEventListener('keypress', function(e) {
+        if(e.key === 'Enter') emailRegister();
+      });
+    }
+    
+    // Toggle password visibility
+    function togglePassword(fieldId) {
+      const field = document.getElementById(fieldId);
+      const toggle = field.nextElementSibling;
+      const icon = toggle.querySelector('i');
+      
+      if(field.type === 'password') {
+        field.type = 'text';
+        icon.className = 'fas fa-eye-slash';
+      } else {
+        field.type = 'password';
+        icon.className = 'fas fa-eye';
+      }
+    }
+    
+    // Validate user name
+    function validateUserName() {
+      const userName = document.getElementById('userName').value.trim();
+      const error = document.getElementById('userNameError');
+      
+      if(userName.length === 0) {
+        error.style.display = 'none';
+        return;
+      }
+      
+      if(userName.length < 3) {
+        error.textContent = 'Name must be at least 3 characters';
+        error.style.display = 'block';
+      } else if(userName.length > 50) {
+        error.textContent = 'Name must be less than 50 characters';
+        error.style.display = 'block';
+      } else {
+        error.style.display = 'none';
+      }
+    }
+    
+    // Validate email
+    function validateEmail() {
+      const email = document.getElementById('email').value.trim();
+      const error = document.getElementById('emailError');
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      
+      if(email.length === 0) {
+        error.style.display = 'none';
+        isEmailValid = false;
+        return;
+      }
+      
+      if(emailRegex.test(email)) {
+        error.style.display = 'none';
+        isEmailValid = true;
+      } else {
+        error.textContent = 'Please enter a valid email address';
+        error.style.display = 'block';
+        isEmailValid = false;
+      }
+    }
+    
+    // Validate password
+    function validatePassword() {
+      const password = document.getElementById('pass').value;
+      const bar = document.getElementById('strengthBar');
+      const text = document.getElementById('strengthText');
+      const lengthText = document.getElementById('passwordLength');
+      const requirements = document.getElementById('requirements');
+      
+      // Show/hide requirements
+      if(password.length > 0) {
+        requirements.classList.add('show');
+      } else {
+        requirements.classList.remove('show');
+      }
+      
+      // Update length
+      lengthText.textContent = password.length + ' chars';
+      
+      let score = 0;
+      const reqs = {
+        length: password.length >= 8,
+        upper: /[A-Z]/.test(password),
+        lower: /[a-z]/.test(password),
+        number: /[0-9]/.test(password),
+        special: /[^A-Za-z0-9]/.test(password)
+      };
+      
+      // Update requirements display
+      document.getElementById('req1').className = reqs.length ? 'req-item valid' : 'req-item invalid';
+      document.getElementById('req2').className = reqs.upper ? 'req-item valid' : 'req-item invalid';
+      document.getElementById('req3').className = reqs.lower ? 'req-item valid' : 'req-item invalid';
+      document.getElementById('req4').className = reqs.number ? 'req-item valid' : 'req-item invalid';
+      document.getElementById('req5').className = reqs.special ? 'req-item valid' : 'req-item invalid';
+      
+      // Calculate score
+      if(reqs.length) score++;
+      if(reqs.upper) score++;
+      if(reqs.lower) score++;
+      if(reqs.number) score++;
+      if(reqs.special) score++;
+      
+      // Update strength meter
+      let percent = (score/5)*100;
+      let color = '#ff4444';
+      let strength = 'Very weak';
+      
+      if(score >= 4) {
+        color = '#4CAF50';
+        strength = 'Strong';
+        isPasswordStrong = true;
+      } else if(score >= 3) {
+        color = '#ff9800';
+        strength = 'Medium';
+        isPasswordStrong = true;
+      } else if(score >= 2) {
+        color = '#ffeb3b';
+        strength = 'Weak';
+        isPasswordStrong = false;
+      } else {
+        color = '#ff4444';
+        strength = 'Very weak';
+        isPasswordStrong = false;
+      }
+      
+      bar.style.width = percent + '%';
+      bar.style.background = color;
+      text.textContent = 'Password strength: ' + strength;
+      text.style.color = color;
+      
+      // Validate match
+      validatePasswordMatch();
+    }
+    
+    // Validate password match
+    function validatePasswordMatch() {
+      const p1 = document.getElementById('pass').value;
+      const p2 = document.getElementById('pass2').value;
+      const error = document.getElementById('pass2Error');
+      
+      if(p2.length === 0) {
+        error.style.display = 'none';
+        isMatch = false;
+      } else if(p1 === p2) {
+        error.style.display = 'none';
+        isMatch = true;
+      } else {
+        error.textContent = 'Passwords do not match';
+        error.style.display = 'block';
+        isMatch = false;
+      }
+    }
+    
+    // Email Registration
+    async function emailRegister() {
+      const userName = document.getElementById('userName').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const p1 = document.getElementById('pass').value;
+      const p2 = document.getElementById('pass2').value;
+      const terms = document.getElementById('terms').checked;
+      const newsletter = document.getElementById('newsletter').checked;
+      
+      // Final validation
+      if(!userName || !email || !p1 || !p2) {
+        showAlert('Please fill all fields', 'error');
+        return;
+      }
+      
+      if(!isEmailValid) {
+        showAlert('Please enter a valid email address', 'error');
+        return;
+      }
+      
+      if(p1 !== p2) {
+        showAlert('Passwords do not match', 'error');
+        return;
+      }
+      
+      if(!terms) {
+        showAlert('Please agree to the Terms of Service and Privacy Policy', 'error');
+        return;
+      }
+      
+      if(!isPasswordStrong) {
+        showAlert('Password is too weak! Please use a stronger password.', 'error');
+        return;
+      }
+      
+      try {
+        // Show loading
+        document.getElementById('regBtn').disabled = true;
+        document.getElementById('regBtn').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating Account...';
+        
+        // Create user with Firebase Auth
+        const userCredential = await auth.createUserWithEmailAndPassword(email, p1);
+        const user = userCredential.user;
+        
+        // Update profile with display name
+        await user.updateProfile({ displayName: userName });
+        
+        // Create user document in Firestore
+        await db.collection('users').doc(user.uid).set({
+          name: userName,
+          email: email,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+          newsletter: newsletter,
+          uid: user.uid,
+          role: 'customer',
+          provider: 'email'
+        });
+        
+        // Show success message
+        document.getElementById('registerSection').style.display = 'none';
+        document.getElementById('successMessage').style.display = 'block';
+        
+        // Store user info in localStorage
+        localStorage.setItem('user_email', email);
+        localStorage.setItem('user_name', userName);
+        localStorage.setItem('user_uid', user.uid);
+        
+        // Auto login and redirect to homepage after 3 seconds
+        setTimeout(() => {
+          window.location.href = 'index.html?login=success';
+        }, 3000);
+        
+      } catch (error) {
+        document.getElementById('regBtn').disabled = false;
+        document.getElementById('regBtn').innerHTML = '<i class="fas fa-user-plus"></i> Create Account';
+        
+        let errorMessage = 'Registration failed. ';
+        switch(error.code) {
+          case 'auth/email-already-in-use':
+            errorMessage = 'An account with this email already exists. <a href="login.html" style="color:#ff1e1e">Login instead?</a>';
+            break;
+          case 'auth/weak-password':
+            errorMessage = 'Password is too weak. Please use at least 6 characters.';
+            break;
+          case 'auth/invalid-email':
+            errorMessage = 'Email address is invalid.';
+            break;
+          case 'auth/network-request-failed':
+            errorMessage = 'Network error. Please check your internet connection.';
+            break;
+          default:
+            errorMessage = error.message;
+        }
+        
+        showAlert(errorMessage, 'error');
+      }
+    }
+    
+    // Google Registration
+    async function googleRegister() {
+      try {
+        // Show loading
+        document.getElementById('regBtn').disabled = true;
+        document.getElementById('regBtn').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Connecting...';
+        
+        // Sign in with Google
+        const result = await auth.signInWithPopup(googleProvider);
+        const user = result.user;
+        
+        // Check if user exists in Firestore
+        const userDoc = await db.collection('users').doc(user.uid).get();
+        
+        if(!userDoc.exists) {
+          // Create user document if doesn't exist
+          await db.collection('users').doc(user.uid).set({
+            name: user.displayName,
+            email: user.email,
+            photoURL: user.photoURL,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            provider: 'google'
+          });
+        }
+        
+        // Store user info
+        localStorage.setItem('user_email', user.email);
+        localStorage.setItem('user_name', user.displayName || 'User');
+        localStorage.setItem('user_uid', user.uid);
+        
+        // Redirect to homepage
+        window.location.href = 'index.html?login=success';
+        
+      } catch (error) {
+        document.getElementById('regBtn').disabled = false;
+        document.getElementById('regBtn').innerHTML = '<i class="fas fa-user-plus"></i> Create Account';
+        
+        let errorMessage = 'Google registration failed. ';
+        switch(error.code) {
+          case 'auth/popup-closed-by-user':
+            errorMessage = 'Registration popup was closed. Please try again.';
+            break;
+          case 'auth/cancelled-popup-request':
+            errorMessage = 'Registration cancelled.';
+            break;
+          default:
+            errorMessage = error.message;
+        }
+        
+        showAlert(errorMessage, 'error');
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Thumb Pro | Payments</title>
+
+<!-- ✅ TAB ICON / FAVICON (LOCAL IMAGE) -->
+<link rel="icon" type="image/png" href="favicon.png">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Font -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<!-- GSAP -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+<!-- Particles -->
+<script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins,sans-serif}
+body{background:#000;color:#fff;overflow-x:hidden}
+
+/* Loader */
+#loader{
+position:fixed;inset:0;
+background:#000;
+display:flex;
+align-items:center;
+justify-content:center;
+z-index:9999;
+}
+#loader h1{
+color:#ff1e1e;
+font-size:3rem;
+animation:pulse 1s infinite;
+}
+@keyframes pulse{
+0%{opacity:.3}
+50%{opacity:1}
+100%{opacity:.3}
+}
+
+/* Particles */
+#particles-js{
+position:fixed;
+width:100%;
+height:100%;
+z-index:-1;
+}
+
+/* Sections */
+section{padding:80px 10%}
+.hero{
+height:100vh;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+text-align:center;
+}
+h1,h2{color:#ff1e1e}
+.hero p{color:#aaa;margin-top:10px}
+
+/* Payments */
+.payments-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+gap:30px;
+margin-top:50px;
+}
+
+.payment-card{
+background:rgba(0,0,0,.75);
+border:2px solid #ff1e1e;
+border-radius:15px;
+padding:20px;
+box-shadow:0 0 25px #ff1e1e55;
+transition:.3s;
+}
+.payment-card:hover{
+transform:translateY(-8px);
+box-shadow:0 0 40px #ff1e1eaa;
+}
+
+.payment-header{
+display:flex;
+align-items:center;
+gap:10px;
+margin-bottom:15px;
+}
+.payment-header img{
+width:36px;
+border-radius:4px;
+}
+.payment-header h3{
+color:#ff1e1e;
+font-size:1.3rem;
+}
+
+.payment-methods{
+display:flex;
+flex-wrap:wrap;
+gap:12px;
+}
+
+.payment-method{
+display:flex;
+align-items:center;
+gap:8px;
+background:#000;
+border:1px solid #ff1e1e55;
+padding:8px 12px;
+border-radius:8px;
+font-size:.9rem;
+animation:float 3s ease-in-out infinite;
+cursor:pointer;
+transition:all 0.3s;
+}
+.payment-method:hover{
+background:#ff1e1e;
+color:#000;
+transform:scale(1.05);
+}
+
+.payment-method img{
+width:22px;
+height:22px;
+animation:glow 2s infinite alternate;
+}
+
+/* Payment Instructions */
+.instructions{
+max-width:800px;
+margin:50px auto;
+padding:30px;
+background:rgba(0,0,0,0.8);
+border-radius:15px;
+border:1px solid #ff1e1e;
+}
+.instructions h3{
+color:#ff1e1e;
+margin-bottom:15px;
+}
+.instructions ol{
+margin-left:20px;
+line-height:1.8;
+}
+.instructions li{
+margin:10px 0;
+}
+
+/* Animations */
+@keyframes glow{
+from{filter:drop-shadow(0 0 2px red)}
+to{filter:drop-shadow(0 0 8px red)}
+}
+@keyframes float{
+0%{transform:translateY(0)}
+50%{transform:translateY(-6px)}
+100%{transform:translateY(0)}
+}
+
+/* Footer */
+footer{
+background:#000;
+text-align:center;
+padding:25px;
+color:#777;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Loader -->
+<div id="loader"><h1>Loading...</h1></div>
+
+<!-- Particles -->
+<div id="particles-js"></div>
+
+<!-- Hero -->
+<section class="hero">
+  <h1>Thumb Pro</h1>
+  <p>Available Payment Methods</p>
+  <p>Secure & Fast Transactions</p>
+  <p>Scroll Down 👇🏻</p>
+</section>
+
+<!-- Payments -->
+<section>
+<h2>💳 Payment Options</h2>
+<p style="text-align:center;margin-bottom:30px;color:#aaa">Choose your preferred payment method</p>
+
+<div class="payments-grid">
+
+<!-- INDIA -->
+<div class="payment-card">
+<div class="payment-header">
+<img src="https://flagcdn.com/w40/in.png">
+<h3>India 🇮🇳</h3>
+</div>
+<div class="payment-methods">
+<div class="payment-method" onclick="selectPayment('Google Pay')"><img src="https://upload.wikimedia.org/wikipedia/commons/2/2f/Google_Pay_Logo.svg">Google Pay</div>
+<div class="payment-method" onclick="selectPayment('UPI')"><img src="https://upload.wikimedia.org/wikipedia/commons/f/f2/UPI-Logo-vector.svg">UPI</div>
+<div class="payment-method" onclick="selectPayment('Paytm')"><img src="https://upload.wikimedia.org/wikipedia/commons/5/55/Paytm_logo.png">Paytm</div>
+<div class="payment-method" onclick="selectPayment('PhonePe')"><img src="https://upload.wikimedia.org/wikipedia/commons/5/5f/PhonePe_Logo.svg">PhonePe</div>
+</div>
+</div>
+
+<!-- PAKISTAN -->
+<div class="payment-card">
+<div class="payment-header">
+<img src="https://flagcdn.com/w40/pk.png">
+<h3>Pakistan 🇵🇰</h3>
+</div>
+<div class="payment-methods">
+<div class="payment-method" onclick="selectPayment('EasyPaisa')">EasyPaisa</div>
+<div class="payment-method" onclick="selectPayment('JazzCash')">JazzCash</div>
+<div class="payment-method" onclick="selectPayment('NayaPay')">NayaPay</div>
+<div class="payment-method" onclick="selectPayment('SadaPay')">SadaPay</div>
+</div>
+</div>
+
+<!-- BANGLADESH -->
+<div class="payment-card">
+<div class="payment-header">
+<img src="https://flagcdn.com/w40/bd.png">
+<h3>Bangladesh 🇧🇩</h3>
+</div>
+<div class="payment-methods">
+<div class="payment-method" onclick="selectPayment('bKash')">bKash</div>
+<div class="payment-method" onclick="selectPayment('Nagad')">Nagad</div>
+<div class="payment-method" onclick="selectPayment('Rocket')">Rocket</div>
+</div>
+</div>
+
+<!-- CRYPTO -->
+<div class="payment-card">
+<div class="payment-header">
+<img src="https://cryptologos.cc/logos/binance-coin-bnb-logo.png">
+<h3>Crypto 💎</h3>
+</div>
+<div class="payment-methods">
+<div class="payment-method" onclick="selectPayment('USDT')">USDT</div>
+<div class="payment-method" onclick="selectPayment('Bitcoin')">Bitcoin</div>
+<div class="payment-method" onclick="selectPayment('Litecoin')">Litecoin</div>
+<div class="payment-method" onclick="selectPayment('Binance Pay')">Binance Pay</div>
+</div>
+</div>
+
+</div>
+
+<!-- Instructions -->
+<div class="instructions">
+  <h3>📋 How to Pay:</h3>
+  <ol>
+    <li>Select your preferred payment method above</li>
+    <li>Contact us via Discord or Email for payment details</li>
+    <li>Make payment and share screenshot with order details</li>
+    <li>We'll confirm payment and start your order immediately</li>
+    <li>Get your high-quality thumbnails/videos delivered fast!</li>
+  </ol>
+  <p style="margin-top:15px;color:#ff1e1e">💡 Tip: Join Discord for instant payment support!</p>
+</div>
+
+</section>
+
+<footer>
+© Thumb Pro — All Payment Methods Available
+</footer>
+
+<script>
+function selectPayment(method) {
+  alert(`Selected: ${method}\n\nPlease contact us via Discord or Email for payment instructions.`);
+  // Store payment preference
+  localStorage.setItem('last_payment_method', method);
+}
+
+/* Loader */
+window.onload=()=>{
+  gsap.to("#loader",{opacity:0,duration:1,onComplete:()=>{
+    document.getElementById("loader").remove();
+  }});
+};
+
+/* Particles */
+particlesJS("particles-js",{
+particles:{
+number:{value:80},
+color:{value:"#ff1e1e"},
+shape:{type:"circle"},
+opacity:{value:.5},
+size:{value:3},
+move:{enable:true,speed:2}
+}
+});
+
+// Show last selected payment method
+const lastMethod = localStorage.getItem('last_payment_method');
+if(lastMethod) {
+  console.log(`Last payment method: ${lastMethod}`);
+}
+</script>
+
+</body>
+</html>

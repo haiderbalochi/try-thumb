@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Video Editing — Thumb Pro</title>
+
+<link rel="icon" type="image/png" href="favicon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Font -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<!-- GSAP -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+<!-- Particles -->
+<script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins', sans-serif}
+body{background:#0a0a0a;color:#fff;overflow-x:hidden;scroll-behavior:smooth}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar{width:10px}
+::-webkit-scrollbar-track{background:#111}
+::-webkit-scrollbar-thumb{background:#ff1e1e;border-radius:5px}
+::-webkit-scrollbar-thumb:hover{background:#ff4444}
+
+/* Loader */
+#loader{
+  position:fixed;
+  inset:0;
+  background:#000;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  z-index:9999;
+  transition:opacity 0.5s ease;
+}
+.loader-logo{
+  color:#ff1e1e;
+  font-size:3.5rem;
+  font-weight:800;
+  margin-bottom:20px;
+  letter-spacing:2px;
+  text-shadow:0 0 15px rgba(255, 30, 30, 0.7);
+}
+.loader-bar{
+  width:200px;
+  height:4px;
+  background:#333;
+  border-radius:2px;
+  overflow:hidden;
+}
+.loader-progress{
+  height:100%;
+  width:0%;
+  background:#ff1e1e;
+  border-radius:2px;
+  animation:load 1.5s ease-in-out forwards;
+}
+@keyframes load{
+  0%{width:0%}
+  100%{width:100%}
+}
+
+/* Particles */
+#particles-js{
+  position:fixed;
+  width:100%;
+  height:100%;
+  z-index:-1;
+}
+
+/* Header/Nav */
+header{
+  position:fixed;
+  top:0;
+  width:100%;
+  padding:20px 5%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  z-index:100;
+  background:rgba(10,10,10,0.9);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(255,30,30,0.2);
+}
+.logo{
+  color:#ff1e1e;
+  font-size:1.8rem;
+  font-weight:800;
+  text-decoration:none;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.logo i{font-size:1.5rem}
+nav a{
+  color:#eee;
+  text-decoration:none;
+  margin-left:30px;
+  font-weight:500;
+  transition:color 0.3s;
+  position:relative;
+}
+nav a:hover{color:#ff1e1e}
+nav a::after{
+  content:'';
+  position:absolute;
+  bottom:-5px;
+  left:0;
+  width:0;
+  height:2px;
+  background:#ff1e1e;
+  transition:width 0.3s;
+}
+nav a:hover::after{width:100%}
+nav .order-btn{
+  background:#ff1e1e;
+  color:#000;
+  padding:10px 25px;
+  border-radius:30px;
+  font-weight:600;
+}
+nav .order-btn:hover{
+  background:#fff;
+  color:#000;
+}
+.menu-toggle{
+  display:none;
+  font-size:1.5rem;
+  cursor:pointer;
+}
+
+/* Hero */
+.hero{
+  height:100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  padding:0 5%;
+  position:relative;
+}
+.hero h1{
+  color:#fff;
+  font-size:4rem;
+  font-weight:800;
+  margin-bottom:20px;
+  text-transform:uppercase;
+  letter-spacing:1px;
+}
+.hero h1 span{
+  color:#ff1e1e;
+  display:block;
+}
+.hero p{
+  color:#aaa;
+  font-size:1.2rem;
+  max-width:700px;
+  margin:0 auto 40px;
+  line-height:1.6;
+}
+.scroll-down{
+  position:absolute;
+  bottom:40px;
+  color:#ff1e1e;
+  font-size:1.5rem;
+  animation:bounce 2s infinite;
+}
+@keyframes bounce{
+  0%, 20%, 50%, 80%, 100%{transform:translateY(0)}
+  40%{transform:translateY(-10px)}
+  60%{transform:translateY(-5px)}
+}
+
+/* Sections */
+section{
+  padding:100px 5%;
+  position:relative;
+}
+.section-title{
+  text-align:center;
+  margin-bottom:60px;
+}
+.section-title h2{
+  color:#fff;
+  font-size:2.8rem;
+  font-weight:700;
+  margin-bottom:15px;
+  position:relative;
+  display:inline-block;
+}
+.section-title h2::after{
+  content:'';
+  position:absolute;
+  bottom:-10px;
+  left:50%;
+  transform:translateX(-50%);
+  width:80px;
+  height:4px;
+  background:#ff1e1e;
+  border-radius:2px;
+}
+.section-title p{
+  color:#aaa;
+  max-width:700px;
+  margin:0 auto;
+  font-size:1.1rem;
+  line-height:1.6;
+}
+
+/* Video Grid - Simplified */
+.video-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(350px, 1fr));
+  gap:40px;
+  margin-top:50px;
+}
+.video-box{
+  background:rgba(20,20,20,0.9);
+  border-radius:15px;
+  overflow:hidden;
+  box-shadow:0 10px 30px rgba(0,0,0,0.5);
+  transition:all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  position:relative;
+  border:1px solid rgba(255,30,30,0.1);
+}
+.video-box:hover{
+  transform:translateY(-15px);
+  box-shadow:0 20px 40px rgba(255,30,30,0.2);
+  border-color:rgba(255,30,30,0.3);
+}
+.video-thumbnail{
+  position:relative;
+  width:100%;
+  height:220px;
+  overflow:hidden;
+}
+.video-thumbnail iframe{
+  width:100%;
+  height:100%;
+  border:0;
+}
+.video-label{
+  text-align:center;
+  padding:15px;
+  background:rgba(255,30,30,0.05);
+  border-top:1px solid rgba(255,30,30,0.1);
+}
+.video-label p{
+  color:#ff6666;
+  font-weight:600;
+  letter-spacing:1px;
+  font-size:1rem;
+}
+
+/* Services Section */
+.services{
+  background:rgba(10,10,10,0.9);
+}
+.service-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));
+  gap:30px;
+  margin-top:50px;
+}
+.service-card{
+  background:rgba(30,30,30,0.7);
+  border-radius:15px;
+  padding:40px 30px;
+  text-align:center;
+  transition:all 0.3s;
+  border:1px solid rgba(255,30,30,0.1);
+}
+.service-card:hover{
+  transform:translateY(-10px);
+  border-color:rgba(255,30,30,0.4);
+  box-shadow:0 15px 30px rgba(255,30,30,0.1);
+}
+.service-icon{
+  width:70px;
+  height:70px;
+  background:rgba(255,30,30,0.1);
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin:0 auto 25px;
+  font-size:1.8rem;
+  color:#ff1e1e;
+}
+.service-card h3{
+  color:#fff;
+  font-size:1.5rem;
+  margin-bottom:15px;
+}
+.service-card p{
+  color:#aaa;
+  line-height:1.6;
+}
+
+/* Order CTA */
+.order-cta{
+  text-align:center;
+  padding:80px 5%;
+  background:linear-gradient(135deg, rgba(255,30,30,0.1) 0%, rgba(10,10,10,1) 100%);
+  border-radius:20px;
+  margin:50px 0;
+}
+.order-cta h2{
+  color:#fff;
+  font-size:2.5rem;
+  margin-bottom:20px;
+}
+.order-cta p{
+  color:#aaa;
+  max-width:700px;
+  margin:0 auto 40px;
+  font-size:1.1rem;
+  line-height:1.6;
+}
+.order-btn{
+  display:inline-block;
+  padding:18px 50px;
+  background:#ff1e1e;
+  color:#000;
+  font-weight:700;
+  text-decoration:none;
+  border-radius:50px;
+  font-size:1.2rem;
+  transition:all 0.3s;
+  text-transform:uppercase;
+  letter-spacing:1px;
+  box-shadow:0 10px 20px rgba(255,30,30,0.3);
+}
+.order-btn:hover{
+  background:#fff;
+  transform:translateY(-5px);
+  box-shadow:0 15px 30px rgba(255,30,30,0.4);
+}
+
+/* Footer */
+footer{
+  background:#000;
+  padding:60px 5% 30px;
+  border-top:1px solid rgba(255,30,30,0.2);
+}
+.footer-content{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(250px, 1fr));
+  gap:40px;
+  margin-bottom:40px;
+}
+.footer-logo{
+  color:#ff1e1e;
+  font-size:2rem;
+  font-weight:800;
+  margin-bottom:20px;
+}
+.footer-about p{
+  color:#aaa;
+  line-height:1.6;
+  margin-bottom:20px;
+}
+.social-links{
+  display:flex;
+  gap:15px;
+}
+.social-links a{
+  width:40px;
+  height:40px;
+  background:rgba(255,30,30,0.1);
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#ff1e1e;
+  text-decoration:none;
+  transition:all 0.3s;
+}
+.social-links a:hover{
+  background:#ff1e1e;
+  color:#000;
+  transform:translateY(-5px);
+}
+.footer-links h3, .footer-contact h3{
+  color:#fff;
+  font-size:1.3rem;
+  margin-bottom:25px;
+  position:relative;
+  padding-bottom:10px;
+}
+.footer-links h3::after, .footer-contact h3::after{
+  content:'';
+  position:absolute;
+  bottom:0;
+  left:0;
+  width:40px;
+  height:3px;
+  background:#ff1e1e;
+}
+.footer-links ul{
+  list-style:none;
+}
+.footer-links li{
+  margin-bottom:12px;
+}
+.footer-links a{
+  color:#aaa;
+  text-decoration:none;
+  transition:color 0.3s;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.footer-links a:hover{
+  color:#ff1e1e;
+}
+.footer-links i{
+  font-size:0.8rem;
+}
+.footer-contact p{
+  color:#aaa;
+  margin-bottom:15px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.copyright{
+  text-align:center;
+  padding-top:30px;
+  border-top:1px solid rgba(255,255,255,0.05);
+  color:#777;
+  font-size:0.9rem;
+}
+
+/* Responsive */
+@media(max-width:992px){
+  .hero h1{font-size:3rem}
+  .section-title h2{font-size:2.3rem}
+  .video-grid{grid-template-columns:repeat(auto-fill, minmax(300px, 1fr))}
+}
+
+@media(max-width:768px){
+  header{padding:15px 5%}
+  nav{
+    position:fixed;
+    top:70px;
+    right:-100%;
+    background:rgba(10,10,10,0.95);
+    width:80%;
+    height:calc(100vh - 70px);
+    flex-direction:column;
+    align-items:center;
+    padding-top:40px;
+    transition:right 0.3s;
+    backdrop-filter:blur(10px);
+  }
+  nav.active{right:0}
+  nav a{
+    margin:0 0 25px 0;
+    font-size:1.2rem;
+  }
+  .menu-toggle{
+    display:block;
+    color:#fff;
+  }
+  .hero h1{font-size:2.5rem}
+  .section-title h2{font-size:2rem}
+  .order-cta h2{font-size:2rem}
+}
+
+@media(max-width:576px){
+  .hero h1{font-size:2rem}
+  .hero p{font-size:1rem}
+  .video-grid{grid-template-columns:1fr}
+  .section-title h2{font-size:1.8rem}
+  .order-btn{padding:15px 35px; font-size:1rem}
+}
+</style>
+</head>
+
+<body>
+
+<!-- Loader -->
+<div id="loader">
+  <div class="loader-logo">THUMB PRO</div>
+  <div class="loader-bar">
+    <div class="loader-progress"></div>
+  </div>
+</div>
+
+<!-- Particles -->
+<div id="particles-js"></div>
+
+<!-- Header -->
+<header>
+  <a href="#" class="logo">
+    <i class="fas fa-play-circle"></i>THUMB PRO
+  </a>
+  <div class="menu-toggle" id="menuToggle">
+    <i class="fas fa-bars"></i>
+  </div>
+  <nav id="mainNav">
+    <a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+    <a href="thumb.html"><i class="fas fa-image"></i> Thumbnails</a></li>
+    <a href="support.html"><i class="fas fa-headset"></i> Support</a></li>
+    <a href="order.html" class="order-btn">Order Now</a>
+  </nav>
+</header>
+
+<!-- Hero -->
+<section class="hero" id="home">
+  <h1>VIDEO EDITING <span>SHOWCASE</span></h1>
+  <p>Professional video editing services with cinematic quality. We transform your raw footage into engaging stories that captivate audiences and deliver results.</p>
+  <a href="#work" class="order-btn" style="background:transparent; color:#ff1e1e; border:2px solid #ff1e1e">View Our Work</a>
+  <div class="scroll-down">
+    <i class="fas fa-chevron-down"></i>
+  </div>
+</section>
+
+<!-- Videos -->
+<section id="work">
+  <div class="section-title">
+    <h2>Our Work</h2>
+    <p>Explore our portfolio of professionally edited videos across different genres and styles.</p>
+  </div>
+  
+  <div class="video-grid" id="videoGrid"></div>
+</section>
+
+<!-- Services -->
+<section class="services" id="services">
+  <div class="section-title">
+    <h2>Our Services</h2>
+    <p>We offer a comprehensive range of video editing services to meet all your content creation needs.</p>
+  </div>
+  
+  <div class="service-grid">
+    <div class="service-card">
+      <div class="service-icon">
+        <i class="fas fa-film"></i>
+      </div>
+      <h3>Video Editing</h3>
+      <p>Professional cutting, sequencing, and transitions to create seamless, engaging videos.</p>
+    </div>
+    
+    <div class="service-card">
+      <div class="service-icon">
+        <i class="fas fa-magic"></i>
+      </div>
+      <h3>Color Grading</h3>
+      <p>Enhance visual appeal with cinematic color correction and grading techniques.</p>
+    </div>
+    
+    <div class="service-card">
+      <div class="service-icon">
+        <i class="fas fa-music"></i>
+      </div>
+      <h3>Sound Design</h3>
+      <p>Professional audio mixing, sound effects, and background music integration.</p>
+    </div>
+    
+    <div class="service-card">
+      <div class="service-icon">
+        <i class="fas fa-star"></i>
+      </div>
+      <h3>Special Effects</h3>
+      <p>Add visual effects, motion graphics, and animations to make your content stand out.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Order CTA -->
+<section id="order">
+  <div class="order-cta">
+    <h2>Ready to Elevate Your Content?</h2>
+    <p>Get professionally edited videos that engage your audience and deliver results. Our team is ready to bring your vision to life with cinematic quality editing.</p>
+    <a href="order.html" class="order-btn">Order Now <i class="fas fa-arrow-right"></i></a>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-content">
+    <div class="footer-about">
+      <div class="footer-logo">THUMB PRO</div>
+      <p>Professional video editing services with a focus on quality, creativity, and client satisfaction. We transform your footage into compelling visual stories.</p>
+      <div class="social-links">
+        <a href="#"><i class="fab fa-youtube"></i></a>
+        <a href="#"><i class="fab fa-instagram"></i></a>
+        <a href="#"><i class="fab fa-twitter"></i></a>
+        <a href="#"><i class="fab fa-linkedin"></i></a>
+      </div>
+    </div>
+    
+    <div class="footer-links">
+      <h3>Quick Links</h3>
+      <ul>
+        <li><a href="index.html"><i class="fas fa-chevron-right"></i> Home</a></li>
+        <li><a href="thumb.html"><i class="fas fa-chevron-right"></i> Thumbnails</a></li>
+        <li><a href="support.html"><i class="fas fa-chevron-right"></i> Support</a></li>
+        <li><a href="order.html"><i class="fas fa-chevron-right"></i> Order Now</a></li>
+      </ul>
+    </div>
+    
+    <div class="footer-contact">
+      <h3>Contact Us</h3>
+      <p><i class="fas fa-envelope"></i> thumbpro0@gmail.com</p>
+      <p><i class="fas fa-phone"></i> SOON</p>
+    </div>
+  </div>
+  
+  <div class="copyright">
+    © 2024 - 2026 Thumb Pro — Video Editing Services. All rights reserved.
+  </div>
+</footer>
+
+<script>
+/* Loader */
+window.addEventListener('load', () => {
+  gsap.to("#loader", {
+    opacity: 0,
+    duration: 0.8,
+    delay: 0.5,
+    onComplete: () => {
+      document.getElementById("loader").style.display = "none";
+    }
+  });
+});
+
+/* Particles */
+particlesJS("particles-js", {
+  particles: {
+    number: { value: 100, density: { enable: true, value_area: 800 } },
+    color: { value: "#ff1e1e" },
+    shape: { type: "circle" },
+    opacity: { value: 0.5, random: true },
+    size: { value: 3, random: true },
+    move: {
+      enable: true,
+      speed: 2,
+      direction: "none",
+      random: true,
+      straight: false,
+      out_mode: "out",
+      bounce: false
+    }
+  },
+  interactivity: {
+    detect_on: "canvas",
+    events: {
+      onhover: { enable: true, mode: "repulse" },
+      onclick: { enable: true, mode: "push" }
+    }
+  }
+});
+
+/* Mobile Menu Toggle */
+const menuToggle = document.getElementById('menuToggle');
+const mainNav = document.getElementById('mainNav');
+
+menuToggle.addEventListener('click', () => {
+  mainNav.classList.toggle('active');
+  menuToggle.innerHTML = mainNav.classList.contains('active') 
+    ? '<i class="fas fa-times"></i>' 
+    : '<i class="fas fa-bars"></i>';
+});
+
+// Close menu when clicking a link
+document.querySelectorAll('nav a').forEach(link => {
+  link.addEventListener('click', () => {
+    mainNav.classList.remove('active');
+    menuToggle.innerHTML = '<i class="fas fa-bars"></i>';
+  });
+});
+
+/* YouTube Videos - Only 3 original videos with simple layout */
+const youtubeLinks = [
+  "https://youtu.be/AqCsGyy6TIc",
+  "https://youtu.be/1r0eyM7suUg",
+  "https://youtu.be/fABO_0eWKEA"
+];
+
+function getEmbedUrl(link) {
+  if (link.includes("youtu.be")) {
+    const videoId = link.split("youtu.be/")[1].split("?")[0];
+    return `https://www.youtube.com/embed/${videoId}`;
+  } else if (link.includes("v=")) {
+    const videoId = link.split("v=")[1].split("&")[0];
+    return `https://www.youtube.com/embed/${videoId}`;
+  }
+  return link;
+}
+
+const grid = document.getElementById("videoGrid");
+
+youtubeLinks.forEach(link => {
+  const box = document.createElement("div");
+  box.className = "video-box";
+  
+  const thumbnail = document.createElement("div");
+  thumbnail.className = "video-thumbnail";
+  
+  const iframe = document.createElement("iframe");
+  iframe.src = getEmbedUrl(link);
+  iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+  iframe.allowFullscreen = true;
+  
+  thumbnail.appendChild(iframe);
+  
+  const label = document.createElement("div");
+  label.className = "video-label";
+  label.innerHTML = "<p>My Edits</p>";
+  
+  box.appendChild(thumbnail);
+  box.appendChild(label);
+  
+  grid.appendChild(box);
+});
+
+/* GSAP Animations */
+gsap.registerPlugin(ScrollTrigger);
+
+// Animate elements on scroll
+gsap.utils.toArray('.video-box, .service-card').forEach((item, i) => {
+  gsap.from(item, {
+    scrollTrigger: {
+      trigger: item,
+      start: "top 85%",
+    },
+    y: 50,
+    opacity: 0,
+    duration: 0.8,
+    delay: i * 0.1
+  });
+});
+
+// Animate section titles
+gsap.utils.toArray('.section-title').forEach(section => {
+  gsap.from(section, {
+    scrollTrigger: {
+      trigger: section,
+      start: "top 80%",
+    },
+    y: 30,
+    opacity: 0,
+    duration: 1
+  });
+});
+
+// Animate hero content
+gsap.from('.hero h1', {duration: 1.2, y: 50, opacity: 0, delay: 0.3});
+gsap.from('.hero p', {duration: 1, y: 30, opacity: 0, delay: 0.6});
+gsap.from('.hero a', {duration: 0.8, y: 20, opacity: 0, delay: 0.9});
+gsap.from('.scroll-down', {duration: 1, opacity: 0, delay: 1.5});
+</script>
+
+</body>
+</html>
